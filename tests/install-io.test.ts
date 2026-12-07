@@ -52,6 +52,14 @@ describe('readJsonSafe', () => {
     expect(readJsonSafe(path.join(dir, 'absent.json')).missing).toBe(true)
     expect(readJsonSafe(corrupt).corrupt).toBe(true)
   })
+
+  test('treats an empty file as an empty config, not as corrupt', () => {
+    const dir = makeTempDir('readjson')
+    temps.push(dir)
+    const empty = path.join(dir, 'empty.json')
+    fs.writeFileSync(empty, '')
+    expect(readJsonSafe(empty)).toEqual({ data: {}, missing: false, corrupt: false })
+  })
 })
 
 describe('writeJson', () => {

@@ -131,6 +131,10 @@ export function readJsonSafe(filePath: string): ReadResult {
   } catch {
     return { data: {}, missing: true, corrupt: false }
   }
+  // Apps such as Antigravity ship an empty file, which is a valid empty config.
+  if (raw.trim() === '') {
+    return { data: {}, missing: false, corrupt: false }
+  }
   try {
     return { data: JSON.parse(stripJsonc(raw)), missing: false, corrupt: false }
   } catch {
