@@ -2,7 +2,7 @@
  * Build the `mcpServers` object for Claude Desktop config.
  *
  * File location:
- *   ~/Library/Application Support/Claude Desktop/claude_desktop_config.json
+ *   ~/Library/Application Support/Claude/claude_desktop_config.json
  *
  * Format:
  *   {

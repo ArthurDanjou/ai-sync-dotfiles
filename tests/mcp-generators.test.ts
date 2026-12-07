@@ -3,6 +3,7 @@ import { getZedMcpConfig } from '../scripts/mcp/zed'
 import { getClaudeMcpConfig } from '../scripts/mcp/claude'
 import { getClaudeCodeMcpConfig } from '../scripts/mcp/claude-code'
 import { getCodexMcpConfig } from '../scripts/mcp/codex'
+import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
 import type { McpServerDefinition } from '../scripts/servers'
 
@@ -91,6 +92,22 @@ describe('codex (bearer token env var on remote)', () => {
   })
 })
 
+describe('antigravity (serverUrl with headers)', () => {
+  test('maps remote servers to serverUrl and keeps headers', () => {
+    const config = getAntigravityMcpConfig(mixed)
+    expect(Object.keys(config.mcpServers).sort()).toEqual(['full', 'minimal', 'web'])
+    expect(config.mcpServers.web).toEqual({
+      serverUrl: 'https://example.com/mcp',
+      headers: { Authorization: 'Bearer x' },
+    })
+    expect(config.mcpServers.full).toEqual({
+      command: 'bunx',
+      args: ['-y', 'pkg'],
+      env: { TOKEN: 'secret' },
+    })
+  })
+})
+
 describe('opencode (local command array, enabled flag)', () => {
   test('flattens stdio into a command array with environment', () => {
     const config = getOpenCodeMcpConfig(mixed)
@@ -121,6 +138,7 @@ describe('all generators', () => {
       getClaudeMcpConfig(mixed),
       getClaudeCodeMcpConfig(mixed),
       getCodexMcpConfig(mixed),
+      getAntigravityMcpConfig(mixed),
       getOpenCodeMcpConfig(mixed),
     ]
     for (const output of outputs) {

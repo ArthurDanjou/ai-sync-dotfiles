@@ -43,13 +43,15 @@ export function getTargets() {
       home,
       'Library',
       'Application Support',
-      'Claude Desktop',
+      'Claude',
       'claude_desktop_config.json',
     ),
     claudeCode: path.join(home, '.claude.json'),
     claudeCodeDir: path.join(home, '.claude'),
     opencode: path.join(home, '.config', 'opencode', 'opencode.jsonc'),
     opencodeDir: path.join(home, '.config', 'opencode'),
+    antigravity: path.join(home, '.gemini', 'config', 'mcp_config.json'),
+    antigravityDir: path.join(home, '.gemini'),
   }
 }
 
@@ -371,6 +373,30 @@ function installOpenCode(): boolean {
   return true
 }
 
+function installAntigravity(): boolean {
+  const { antigravity: antigravityPath } = getTargets()
+  const mcpRead = readJsonSafe(fromRepo('./mcp/antigravity.json'))
+  if (mcpRead.missing || mcpRead.corrupt) {
+    console.error('  ✗ ./mcp/antigravity.json is missing or invalid. Run "bun run build" first.')
+    return false
+  }
+  const mcpConfig = mcpRead.data
+  const read = readJsonSafe(antigravityPath)
+
+  if (read.corrupt) {
+    console.error(`  ✗ ${antigravityPath} is not valid JSON. Fix it manually, nothing was written.`)
+    return false
+  }
+  const current = read.data
+
+  // Merge mcpServers, preserving local custom servers
+  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredServers)
+
+  writeJson(antigravityPath, current)
+  console.log('  → Restart Antigravity (or reload MCP servers)')
+  return true
+}
+
 // ── Installers (Codex CLI, TOML text merge) ───────────────────────
 // Codex stores MCP servers as [mcp_servers.<name>] tables in the TOML
 // file ~/.codex/config.toml alongside unrelated state (hooks, plugins,
@@ -539,9 +565,14 @@ function installOpenCodeInstructions() {
   installTextFile('./scripts/instructions.md', path.join(opencodeDir, 'AGENTS.md'))
 }
 
+function installAntigravityInstructions() {
+  const { antigravityDir } = getTargets()
+  installTextFile('./scripts/instructions.md', path.join(antigravityDir, 'AGENTS.md'))
+}
+
 // ── Main ────────────────────────────────────────────────────────
 
-const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex']
+const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity']
 
 function main() {
   const args = process.argv.slice(2)
@@ -594,10 +625,17 @@ function main() {
     console.log()
   }
 
+  if (targets.has('antigravity')) {
+    console.log('Google Antigravity:')
+    ok = installAntigravity() && ok
+    console.log()
+  }
+
   // ── Platform instructions ─────────────────────────────────────
-  console.log('Platform instructions (~/.claude/CLAUDE.md, ~/.config/opencode/AGENTS.md):')
+  console.log('Platform instructions (~/.claude/CLAUDE.md, ~/.config/opencode/AGENTS.md, ~/.gemini/AGENTS.md):')
   installClaudeInstructions()
   installOpenCodeInstructions()
+  installAntigravityInstructions()
   console.log()
 
   if (!ok) {

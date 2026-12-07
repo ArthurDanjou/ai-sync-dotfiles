@@ -66,6 +66,23 @@ describe('zed installer', () => {
   })
 })
 
+describe('claude desktop installer', () => {
+  test('merges managed servers into the Claude app config and preserves local servers', () => {
+    const home = freshHome()
+    const configPath = path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({ mcpServers: { browse: { command: 'browse' }, mine: { command: 'keep' } } }),
+    )
+    expect(runInstall(home, 'claude').status).toBe(0)
+    const config = readJson(configPath)
+    expect(config.mcpServers.browse).toEqual({ command: 'browse' })
+    expect(config.mcpServers.mine).toEqual({ command: 'keep' })
+    expect(Object.keys(config.mcpServers)).toContain('fetch')
+  })
+})
+
 describe('codex installer', () => {
   test('replaces managed blocks and preserves custom sections', () => {
     const home = freshHome()
@@ -143,16 +160,44 @@ describe('claude code installer', () => {
   })
 })
 
+describe('antigravity installer', () => {
+  test('writes mcpServers globally and preserves local servers', () => {
+    const home = freshHome()
+    const configPath = path.join(home, '.gemini', 'config', 'mcp_config.json')
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({ mcpServers: { mine: { command: 'keep' } }, theme: 'mine' }),
+    )
+    expect(runInstall(home, 'antigravity').status).toBe(0)
+    const config = readJson(configPath)
+    expect(config.mcpServers.mine).toEqual({ command: 'keep' })
+    expect(config.mcpServers.fetch.command).toBe('uvx')
+    expect(config.mcpServers.context7.serverUrl).toBe('https://mcp.context7.com/mcp')
+    expect(config.theme).toBe('mine')
+  })
+
+  test('corrupt configs fail without writing anything', () => {
+    const home = freshHome()
+    const configPath = path.join(home, '.gemini', 'config', 'mcp_config.json')
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.writeFileSync(configPath, '{corrupt')
+    expect(runInstall(home, 'antigravity').status).not.toBe(0)
+    expect(fs.readFileSync(configPath, 'utf-8')).toBe('{corrupt')
+  })
+})
+
 describe('full install', () => {
   test('every platform lands and instructions deploy', () => {
     const home = freshHome()
     expect(runInstall(home).status).toBe(0)
     const expected = [
       path.join(home, '.config', 'zed', 'settings.json'),
-      path.join(home, 'Library', 'Application Support', 'Claude Desktop', 'claude_desktop_config.json'),
+      path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
       path.join(home, '.claude.json'),
       path.join(home, '.config', 'opencode', 'opencode.jsonc'),
       path.join(home, '.codex', 'config.toml'),
+      path.join(home, '.gemini', 'config', 'mcp_config.json'),
     ]
     for (const file of expected) {
       expect(fs.existsSync(file), `missing ${file}`).toBe(true)
@@ -160,6 +205,7 @@ describe('full install', () => {
     const instructions = fs.readFileSync(repoPath('scripts', 'instructions.md'), 'utf-8')
     expect(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf-8')).toBe(instructions)
     expect(fs.readFileSync(path.join(home, '.config', 'opencode', 'AGENTS.md'), 'utf-8')).toBe(instructions)
+    expect(fs.readFileSync(path.join(home, '.gemini', 'AGENTS.md'), 'utf-8')).toBe(instructions)
   })
 
   test('unknown targets are rejected', () => {

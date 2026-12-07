@@ -4,6 +4,7 @@ import { getZedMcpConfig } from '../scripts/mcp/zed'
 import { getClaudeMcpConfig } from '../scripts/mcp/claude'
 import { getClaudeCodeMcpConfig } from '../scripts/mcp/claude-code'
 import { getCodexMcpConfig } from '../scripts/mcp/codex'
+import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
 
 describe('servers source of truth', () => {
@@ -37,6 +38,7 @@ describe('servers source of truth', () => {
     expect(() => getClaudeMcpConfig(servers)).not.toThrow()
     expect(() => getClaudeCodeMcpConfig(servers)).not.toThrow()
     expect(() => getCodexMcpConfig(servers)).not.toThrow()
+    expect(() => getAntigravityMcpConfig(servers)).not.toThrow()
     expect(() => getOpenCodeMcpConfig(servers)).not.toThrow()
   })
 
@@ -66,6 +68,7 @@ describe('servers source of truth', () => {
       Object.keys(getClaudeMcpConfig(servers).mcpServers),
       Object.keys(getClaudeCodeMcpConfig(servers).mcpServers),
       Object.keys(getCodexMcpConfig(servers).mcp_servers),
+      Object.keys(getAntigravityMcpConfig(servers).mcpServers),
       Object.keys(getOpenCodeMcpConfig(servers).mcp),
     ]
     for (const keys of outputs) {

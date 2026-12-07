@@ -18,6 +18,7 @@ const SECTIONS: Array<[file: string, section: string]> = [
   ['claude-code.json', 'mcpServers'],
   ['opencode.json', 'mcp'],
   ['codex.json', 'mcp_servers'],
+  ['antigravity.json', 'mcpServers'],
 ]
 
 function keysFor(dir: string, [file, section]: [string, string]): string[] {

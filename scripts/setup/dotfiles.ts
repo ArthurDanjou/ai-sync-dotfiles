@@ -189,12 +189,13 @@ function main() {
   linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.config/opencode/commands'))
   linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.claude', 'commands'))
   linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.codex', 'prompts'))
-  console.log('\nLinking skills (universal: agents + claude + opencode)...')
+  console.log('\nLinking skills (universal: agents + claude + opencode + antigravity)...')
   linkSkillDirs(path.join(repo, 'skills'), [
     path.join(home, '.agents', 'skills'),
     path.join(home, '.claude', 'skills'),
     path.join(home, '.config', 'opencode', 'skills'),
     path.join(home, '.codex', 'skills'),
+    path.join(home, '.gemini', 'config', 'skills'),
   ])
   console.log('\nDone. Restart your shell to apply changes.')
 }
