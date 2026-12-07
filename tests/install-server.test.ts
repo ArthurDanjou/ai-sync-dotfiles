@@ -53,6 +53,10 @@ describe('tarCreateArgs', () => {
     expect(args.at(-3)).toBe('-C')
     expect(args.at(-1)).toBe('.')
   })
+
+  test('private ssh hosts never ship to a remote server', () => {
+    expect(TAR_EXCLUDES).toContain('./home/.ssh/private')
+  })
 })
 
 describe('buildRemoteCommand', () => {
