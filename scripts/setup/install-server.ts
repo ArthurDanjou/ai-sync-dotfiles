@@ -48,6 +48,8 @@ export const TAR_EXCLUDES = [
   './.agents',
   './.claude',
   './skills-lock.json',
+  // Local-only SSH hosts; the repo copy must never reach a remote server.
+  './home/.ssh/private',
 ]
 
 /** tar arguments that create the repo tarball with the excludes applied. */
