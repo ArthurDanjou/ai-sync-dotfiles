@@ -23,6 +23,10 @@ describe('parseServerArgs', () => {
     })
   })
 
+  test('antigravity is accepted as a remote target', () => {
+    expect(parseServerArgs(['user@host', 'antigravity']).targets).toEqual(['antigravity'])
+  })
+
   test('a missing or flag-like destination is rejected', () => {
     expect(() => parseServerArgs([])).toThrow()
     expect(() => parseServerArgs(['-v'])).toThrow()

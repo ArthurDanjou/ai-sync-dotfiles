@@ -16,6 +16,7 @@ import { getZedMcpConfig } from './zed'
 import { getClaudeMcpConfig } from './claude'
 import { getClaudeCodeMcpConfig } from './claude-code'
 import { getCodexMcpConfig } from './codex'
+import { getAntigravityMcpConfig } from './antigravity'
 import { getOpenCodeMcpConfig } from './opencode'
 
 export async function main(
@@ -58,13 +59,19 @@ export async function main(
       JSON.stringify(getCodexMcpConfig(active), null, 2),
     ),
 
+    // ── Google Antigravity ──
+    fs.writeFile(
+      path.join(outDir, 'antigravity.json'),
+      JSON.stringify(getAntigravityMcpConfig(active), null, 2),
+    ),
+
   ])
 
   // Log summary
   const stdioCount = active.filter(s => s.type === 'stdio').length
   const remoteCount = active.filter(s => s.type === 'remote').length
   const excluded = servers.length - active.length
-  console.log(`✓ Generated MCP configs for Zed, Claude, Claude Code, OpenCode, and Codex`)
+  console.log(`✓ Generated MCP configs for Zed, Claude, Claude Code, OpenCode, Codex, and Antigravity`)
   console.log(`  profile ${profileName}: ${stdioCount} stdio servers, ${remoteCount} remote servers${excluded > 0 ? `, ${excluded} excluded` : ''}`)
 }
 

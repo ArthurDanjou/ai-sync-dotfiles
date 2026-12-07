@@ -9,6 +9,7 @@ const expectedKeys: Record<string, string> = {
   'claude-code.json': 'mcpServers',
   'opencode.json': 'mcp',
   'codex.json': 'mcp_servers',
+  'antigravity.json': 'mcpServers',
 }
 
 describe('bun run build', () => {

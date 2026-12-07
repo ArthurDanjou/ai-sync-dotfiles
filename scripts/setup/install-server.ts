@@ -68,7 +68,7 @@ export function tarCreateArgs(tarball: string): string[] {
 
 // Targets that make sense on a headless Linux server. Claude Desktop
 // is Mac-only; zed is allowed for a desktop Linux box.
-export const VALID_REMOTE_TARGETS = ['zed', 'claudeCode', 'opencode', 'codex']
+export const VALID_REMOTE_TARGETS = ['zed', 'claudeCode', 'opencode', 'codex', 'antigravity']
 export const DEFAULT_REMOTE_TARGETS = ['opencode', 'claudeCode', 'codex']
 
 const BUN_INSTALL_CMD = 'curl -fsSL https://bun.sh/install | bash'
