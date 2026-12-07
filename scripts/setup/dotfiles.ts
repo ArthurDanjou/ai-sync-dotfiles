@@ -173,6 +173,21 @@ export function copyIfMissing(src: string, dst: string) {
   console.log(`  init ${dst} (from template)`)
 }
 
+/**
+ * Symlink the versioned SSH config into ~/.ssh/config, plus the
+ * git-ignored home/.ssh/private (machine-specific hosts) into ~/.ssh/private.
+ */
+export function linkSshConfig() {
+  const sshDir = path.join(home, '.ssh')
+  fs.mkdirSync(sshDir, { recursive: true, mode: 0o700 })
+  fs.chmodSync(sshDir, 0o700)
+  linkOne({ src: path.join(repo, 'home/.ssh/config'), dst: path.join(sshDir, 'config') })
+  const privateSrc = path.join(repo, 'home/.ssh/private')
+  if (fs.existsSync(privateSrc)) {
+    linkOne({ src: privateSrc, dst: path.join(sshDir, 'private') })
+  }
+}
+
 function main() {
   const purged = purgeOldBackups()
   if (purged.length > 0) {
@@ -183,6 +198,8 @@ function main() {
   console.log('\nManaged configs (copy template if missing, MCP merged by install)...')
   copyIfMissing(path.join(repo, 'config/zed/settings.json'), path.join(home, '.config/zed/settings.json'))
   copyIfMissing(path.join(repo, 'config/opencode/opencode.jsonc'), path.join(home, '.config/opencode/opencode.jsonc'))
+  console.log('\nLinking SSH config (private hosts stay local)...')
+  linkSshConfig()
   console.log('\nLinking opencode agents and commands...')
   linkDirContents(path.join(repo, 'config/opencode/agents'), path.join(home, '.config/opencode/agents'))
   console.log('\nLinking commands to opencode, claude code and codex...')

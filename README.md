@@ -16,7 +16,9 @@ dotfiles/
 │   ├── .zprofile
 │   ├── .gitconfig
 │   ├── .gitignore_global
-│   └── .ssh.config.template  ← Copy manually, never symlinked
+│   └── .ssh/
+│       ├── config            ← Symlinked to ~/.ssh/config, committed
+│       └── private           ← Local hosts (git-ignored), symlinked to ~/.ssh/private
 ├── config/                 ← Symlinked to ~/.config via `bun run setup`, except:
 │   │   Managed configs (copy-if-missing + MCP merge, never symlinked):
 │   │   zed/settings.json, opencode/opencode.jsonc, claude/settings.json

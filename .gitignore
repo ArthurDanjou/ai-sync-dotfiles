@@ -8,6 +8,9 @@ node_modules/
 /mcp/
 /mcp/*
 
+# Local SSH hosts, symlinked into ~/.ssh/private but never committed
+home/.ssh/private
+
 # skills CLI working files (source of truth is skills/)
 .agents/
 .claude/
