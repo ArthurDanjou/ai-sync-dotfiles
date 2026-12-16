@@ -35,7 +35,7 @@ dotfiles/
 │   ├── opencode/AGENTS.md  ← Versioned copy of scripts/instructions.md
 │   ├── opencode/agents/
 │   ├── claude/settings.json ← Versioned keys only, merged at install, hooks stay
-├── skills/                 ← Source of truth: 35 kept skills, symlinked to ~/.agents/skills + ~/.claude/skills + ~/.config/opencode/skills + ~/.codex/skills + ~/.gemini/config/skills via `bun run setup`
+├── skills/                 ← Source of truth: 42 kept skills, symlinked to ~/.agents/skills + ~/.claude/skills + ~/.config/opencode/skills + ~/.codex/skills + ~/.gemini/config/skills via `bun run setup`
 ├── claude/CLAUDE.md        ← Versioned copy of scripts/instructions.md
 ├── scripts/
 │   ├── servers.ts          ← Source of truth: all MCP servers defined here (edit me)
@@ -126,6 +126,8 @@ Notes for opencode v2: the global config is `~/.config/opencode/opencode.jsonc` 
 1. Edit `scripts/servers.ts` – add an entry to the `servers` array.
 2. Run `bun run build` – regenerates all platform configs.
 3. Run `bun run install:<platform>` – deploys the change.
+
+Servers backed by a Mac-only binary or a Mac-local service carry `profiles: ['local']`, as `cap`, `zotero` and `proxmox` do. They stay in the local build and are left out of the `server` profile that `bun run install:server` deploys, because the binary or service does not exist on the remote machine.
 
 ## Adding a command
 
