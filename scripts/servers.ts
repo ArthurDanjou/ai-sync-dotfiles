@@ -198,6 +198,15 @@ export const servers: McpServerDefinition[] = [
     enabled: true,
   },
 
+  {
+    name: 'cap',
+    type: 'stdio',
+    command: '/Applications/Cap.app/Contents/MacOS/cap-cli',
+    args: ['mcp', 'serve'],
+    profiles: ['local'],
+    enabled: true,
+  },
+
   // ───── remote (SSE) servers ─────
 
   {
