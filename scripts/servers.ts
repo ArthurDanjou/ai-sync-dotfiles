@@ -202,7 +202,7 @@ export const servers: McpServerDefinition[] = [
     name: 'cap',
     type: 'stdio',
     command: '/Applications/Cap.app/Contents/MacOS/cap-cli',
-    args: ['mcp', 'serve'],
+    args: ['mcp', 'serve', '--studio'],
     profiles: ['local'],
     enabled: true,
   },
