@@ -40,18 +40,6 @@ const retiredFor = (platform: McpPlatform) => [
 
 // ── Target paths ────────────────────────────────────────────────
 
-export function ternConfigDir(homeDir: string): string {
-  if (process.platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'Tern')
-  }
-  if (process.platform === 'win32') {
-    const appData = process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming')
-    return path.join(appData, 'Tern')
-  }
-  const configHome = process.env.XDG_CONFIG_HOME || path.join(homeDir, '.config')
-  return path.join(configHome, 'tern')
-}
-
 export function getTargets() {
   return {
     zed: path.join(home, '.config', 'zed', 'settings.json'),
@@ -69,7 +57,6 @@ export function getTargets() {
     antigravity: path.join(home, '.gemini', 'config', 'mcp_config.json'),
     antigravityDir: path.join(home, '.gemini'),
     omp: path.join(home, '.omp', 'agent', 'mcp.json'),
-    tern: path.join(ternConfigDir(home), 'settings.json'),
   }
 }
 
@@ -209,27 +196,6 @@ export function mergeServers(current: any, generated: any, retired: string[] = [
   const merged = { ...(current ?? {}), ...generated }
   for (const name of retired) delete merged[name]
   return merged
-}
-
-/**
- * Merge generated named entries into an existing list (Tern stores MCP
- * servers as an array with a `name` field). Managed entries are replaced,
- * local extras survive, retired names are dropped.
- */
-export function mergeMcpList<T extends { name: string }>(
-  current: unknown,
-  generated: T[],
-  retired: string[] = [],
-): T[] {
-  const existing = Array.isArray(current) ? (current as T[]) : []
-  const generatedNames = new Set(generated.map(entry => entry.name))
-  const retiredNames = new Set(retired)
-  const kept = existing.filter(entry => {
-    const name = entry && typeof entry === 'object' ? entry.name : undefined
-    if (typeof name !== 'string') return true
-    return !generatedNames.has(name) && !retiredNames.has(name)
-  })
-  return [...kept, ...generated]
 }
 
 // ── Installers (MCP configs) ────────────────────────────────────
@@ -463,34 +429,6 @@ function installOmp(): boolean {
   return true
 }
 
-function installTern(): boolean {
-  const { tern: ternPath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/tern.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/tern.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-  const read = readJsonSafe(ternPath)
-
-  if (read.corrupt) {
-    console.error(`  ✗ ${ternPath} is not valid JSON. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-  const agents =
-    current.agents && typeof current.agents === 'object' && !Array.isArray(current.agents)
-      ? current.agents
-      : {}
-
-  agents.mcp = mergeMcpList(agents.mcp, mcpConfig.agents?.mcp ?? [], retiredFor('tern'))
-  current.agents = agents
-
-  writeJson(ternPath, current)
-  console.log('  → Reload settings in Tern (or restart it)')
-  return true
-}
-
 // ── Installers (Codex CLI, TOML text merge) ───────────────────────
 // Codex stores MCP servers as [mcp_servers.<name>] tables in the TOML
 // file ~/.codex/config.toml alongside unrelated state (hooks, plugins,
@@ -666,7 +604,7 @@ function installAntigravityInstructions() {
 
 // ── Main ────────────────────────────────────────────────────────
 
-const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity', 'omp', 'tern']
+const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity', 'omp']
 
 function main() {
   const args = process.argv.slice(2)
@@ -728,12 +666,6 @@ function main() {
   if (targets.has('omp')) {
     console.log('Oh My Pi (omp):')
     ok = installOmp() && ok
-    console.log()
-  }
-
-  if (targets.has('tern')) {
-    console.log('Tern:')
-    ok = installTern() && ok
     console.log()
   }
 

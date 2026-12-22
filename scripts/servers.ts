@@ -17,7 +17,6 @@ export type McpPlatform =
   | 'codex'
   | 'antigravity'
   | 'omp'
-  | 'tern'
 
 export interface McpServerDefinition {
   /** Unique identifier for the server (used as the key in configs) */
@@ -56,7 +55,7 @@ export interface McpServerDefinition {
    * Values are fallbacks; set the corresponding env var at runtime to override.
    */
   env?: Record<string, string>
-  /** Whether the server is enabled by default (OpenCode, omp and Tern) */
+  /** Whether the server is enabled by default (OpenCode and omp) */
   enabled?: boolean
   /**
    * Install profiles this server belongs to, e.g. ['local'] for a

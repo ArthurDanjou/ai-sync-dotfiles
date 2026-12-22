@@ -20,7 +20,6 @@ const SECTIONS: Array<[file: string, section: string]> = [
   ['codex.json', 'mcp_servers'],
   ['antigravity.json', 'mcpServers'],
   ['omp.json', 'mcpServers'],
-  ['tern.json', 'agents.mcp'],
 ]
 
 function sectionValue(data: any, section: string): any {
@@ -29,9 +28,7 @@ function sectionValue(data: any, section: string): any {
 
 function keysFor(dir: string, [file, section]: [string, string]): string[] {
   const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
-  const value = sectionValue(data, section)
-  // Tern stores MCP servers as a named array, the other platforms as an object.
-  return Array.isArray(value) ? value.map((entry: any) => entry.name) : Object.keys(value ?? {})
+  return Object.keys(sectionValue(data, section) ?? {})
 }
 
 describe('profile builds (end to end)', () => {

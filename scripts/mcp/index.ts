@@ -19,7 +19,6 @@ import { getCodexMcpConfig } from './codex'
 import { getAntigravityMcpConfig } from './antigravity'
 import { getOpenCodeMcpConfig } from './opencode'
 import { getOmpMcpConfig } from './omp'
-import { getTernMcpConfig } from './tern'
 
 export async function main(
   profileName = process.env.MCP_PROFILE || 'local',
@@ -73,19 +72,13 @@ export async function main(
       JSON.stringify(getOmpMcpConfig(active), null, 2),
     ),
 
-    // ── Tern ──
-    fs.writeFile(
-      path.join(outDir, 'tern.json'),
-      JSON.stringify(getTernMcpConfig(active), null, 2),
-    ),
-
   ])
 
   // Log summary
   const stdioCount = active.filter(s => s.type === 'stdio').length
   const remoteCount = active.filter(s => s.type === 'remote').length
   const excluded = servers.length - active.length
-  console.log(`✓ Generated MCP configs for Zed, Claude, Claude Code, OpenCode, Codex, Antigravity, omp, and Tern`)
+  console.log(`✓ Generated MCP configs for Zed, Claude, Claude Code, OpenCode, Codex, Antigravity, and omp`)
   console.log(`  profile ${profileName}: ${stdioCount} stdio servers, ${remoteCount} remote servers${excluded > 0 ? `, ${excluded} excluded` : ''}`)
 }
 

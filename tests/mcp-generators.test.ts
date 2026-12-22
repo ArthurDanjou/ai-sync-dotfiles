@@ -6,7 +6,6 @@ import { getCodexMcpConfig } from '../scripts/mcp/codex'
 import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
 import { getOmpMcpConfig } from '../scripts/mcp/omp'
-import { getTernMcpConfig } from '../scripts/mcp/tern'
 import type { McpServerDefinition } from '../scripts/servers'
 
 const stdioFull: McpServerDefinition = {
@@ -152,27 +151,6 @@ describe('omp (mcpServers with typed remote http)', () => {
   })
 })
 
-describe('tern (agents.mcp named list, transport for remote)', () => {
-  test('emits named local and remote entries with enabled flags', () => {
-    const config = getTernMcpConfig(mixed)
-    expect(config.agents.mcp.map(entry => entry.name)).toEqual(['full', 'minimal', 'web'])
-    expect(config.agents.mcp[0]).toEqual({
-      name: 'full',
-      command: 'bunx',
-      args: ['-y', 'pkg'],
-      env: { TOKEN: 'secret' },
-      enabled: true,
-    })
-    expect(config.agents.mcp[2]).toEqual({
-      name: 'web',
-      transport: 'http',
-      url: 'https://example.com/mcp',
-      headers: { Authorization: 'Bearer x' },
-      enabled: false,
-    })
-  })
-})
-
 describe('all generators', () => {
   test('outputs survive a JSON round trip', () => {
     const outputs = [
@@ -183,7 +161,6 @@ describe('all generators', () => {
       getAntigravityMcpConfig(mixed),
       getOpenCodeMcpConfig(mixed),
       getOmpMcpConfig(mixed),
-      getTernMcpConfig(mixed),
     ]
     for (const output of outputs) {
       expect(JSON.parse(JSON.stringify(output))).toEqual(output)

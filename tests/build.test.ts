@@ -11,7 +11,6 @@ const expectedKeys: Record<string, string> = {
   'codex.json': 'mcp_servers',
   'antigravity.json': 'mcpServers',
   'omp.json': 'mcpServers',
-  'tern.json': 'agents.mcp',
 }
 
 function hasPath(data: any, keyPath: string): boolean {

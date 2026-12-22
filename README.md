@@ -1,6 +1,6 @@
 # Dotfiles
 
-Mac dotfiles with centralised MCP server configuration, exported to the correct format for **Zed**, **OpenCode**, **Claude Desktop**, **Claude Code CLI**, **Codex CLI**, **Google Antigravity**, **Oh My Pi (omp)** and **Tern**.
+Mac dotfiles with centralised MCP server configuration, exported to the correct format for **Zed**, **OpenCode**, **Claude Desktop**, **Claude Code CLI**, **Codex CLI**, **Google Antigravity** and **Oh My Pi (omp)**.
 
 Inspired by the pattern from [theme-artlab](https://github.com/ArthurDanjou/theme-artlab): one source of truth, multiple platform outputs.
 
@@ -49,7 +49,6 @@ dotfiles/
 │   │   ├── antigravity.ts  Formats servers for Google Antigravity (mcpServers, serverUrl)
 │   │   ├── opencode.ts     Formats servers for OpenCode (stdio + remote)
 │   │   ├── omp.ts          Formats servers for Oh My Pi (mcpServers, typed remote http)
-│   │   ├── tern.ts         Formats servers for Tern (agents.mcp named list)
 │   │   ├── helper.ts       Shared utilities
 │   │   └── index.ts        Build orchestrator
 │   └── setup/              ← Machine setup (install, no manual edits needed)
@@ -114,7 +113,6 @@ bun run install:opencode     # installs only OpenCode
 bun run install:codex        # installs only Codex CLI
 bun run install:antigravity  # installs only Google Antigravity
 bun run install:omp          # installs only Oh My Pi (omp)
-bun run install:tern         # installs only Tern
 ```
 
 Managed servers are merged per-server into the existing config: servers from the repo replace the whole entry (a local tweak inside a managed entry is overwritten), extra local servers are preserved, and names listed in `retiredServers` (`scripts/servers.ts`) are deleted, so a renamed or dropped server does not linger. A server removed from `servers` without being listed in `retiredServers` stays in place until deleted by hand. A timestamped `.bak` is written before any change. Symlinked destinations are replaced by regular files so generated secrets never leak back into the repo. Files that fail JSONC parsing are never overwritten. Every install also deploys `scripts/instructions.md` to `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, and `~/.gemini/AGENTS.md`, and merges `config/claude/settings.json` into `~/.claude/settings.json`. Note: `install:claude-code` writes under the `projects` entry of your current directory in `~/.claude.json`, so run it from the repo (or any intended project).
@@ -170,14 +168,14 @@ If a variable is unset, the corresponding `env` block is omitted from the genera
 
 ## Platform format differences
 
-| Feature          | Zed                        | Claude Desktop             | Claude Code CLI           | OpenCode                              | Codex CLI                             | Google Antigravity                    | Oh My Pi (omp)                        | Tern                                  |
-|------------------|----------------------------|----------------------------|---------------------------|---------------------------------------|---------------------------------------|---------------------------------------|---------------------------------------|---------------------------------------|
-| Config file      | `~/.config/zed/settings.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `~/.claude.json`        | `~/.config/opencode/opencode.jsonc`    | `~/.codex/config.toml`                | `~/.gemini/config/mcp_config.json`    | `~/.omp/agent/mcp.json`               | `~/Library/Application Support/Tern/settings.json` |
-| Config key       | `context_servers`          | `mcpServers`               | `projects[…]mcpServers`   | `mcp`                                 | `mcp_servers`                         | `mcpServers`                          | `mcpServers`                          | `agents.mcp`                          |
-| Remote servers   | ❌ Not supported           | ✅ Supported via `url`     | ✅ Supported (`type: http`) | ✅ Supported (`type: remote`)           | ✅ Supported via `url`                | ✅ Streamable HTTP via `serverUrl`     | ✅ Supported (`type: http`)           | ✅ Supported (`transport: http`)      |
-| Command format   | `{ command, args }`        | `{ command, args }`        | `{ command, args }`       | `{ type: local, command: string[] }`  | `[mcp_servers.name]` TOML table       | `{ command, args }`                   | `{ command, args }`                   | `{ name, command, args }`             |
-| Env vars         | `env`                      | `env`                      | `env`                     | `environment`                         | `[mcp_servers.name.env]`              | `env`                                 | `env`                                 | `env`                                 |
-| Enable/disable   | —                          | —                          | —                         | `enabled`                             | —                                     | —                                     | `enabled`                             | `enabled`                             |
+| Feature          | Zed                        | Claude Desktop             | Claude Code CLI           | OpenCode                              | Codex CLI                             | Google Antigravity                    | Oh My Pi (omp)                        |
+|------------------|----------------------------|----------------------------|---------------------------|---------------------------------------|---------------------------------------|---------------------------------------|---------------------------------------|
+| Config file      | `~/.config/zed/settings.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `~/.claude.json`        | `~/.config/opencode/opencode.jsonc`    | `~/.codex/config.toml`                | `~/.gemini/config/mcp_config.json`    | `~/.omp/agent/mcp.json`               |
+| Config key       | `context_servers`          | `mcpServers`               | `projects[…]mcpServers`   | `mcp`                                 | `mcp_servers`                         | `mcpServers`                          | `mcpServers`                          |
+| Remote servers   | ❌ Not supported           | ✅ Supported via `url`     | ✅ Supported (`type: http`) | ✅ Supported (`type: remote`)           | ✅ Supported via `url`                | ✅ Streamable HTTP via `serverUrl`     | ✅ Supported (`type: http`)           |
+| Command format   | `{ command, args }`        | `{ command, args }`        | `{ command, args }`       | `{ type: local, command: string[] }`  | `[mcp_servers.name]` TOML table       | `{ command, args }`                   | `{ command, args }`                   |
+| Env vars         | `env`                      | `env`                      | `env`                     | `environment`                         | `[mcp_servers.name.env]`              | `env`                                 | `env`                                 |
+| Enable/disable   | —                          | —                          | —                         | `enabled`                             | —                                     | —                                     | `enabled`                             |
 
 ## License
 

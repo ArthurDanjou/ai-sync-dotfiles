@@ -7,7 +7,6 @@ import { getCodexMcpConfig } from '../scripts/mcp/codex'
 import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
 import { getOmpMcpConfig } from '../scripts/mcp/omp'
-import { getTernMcpConfig } from '../scripts/mcp/tern'
 
 describe('servers source of truth', () => {
   test('names are unique and non-empty', () => {
@@ -43,7 +42,6 @@ describe('servers source of truth', () => {
     expect(() => getAntigravityMcpConfig(servers)).not.toThrow()
     expect(() => getOpenCodeMcpConfig(servers)).not.toThrow()
     expect(() => getOmpMcpConfig(servers)).not.toThrow()
-    expect(() => getTernMcpConfig(servers)).not.toThrow()
   })
 
   test('the local profile keeps every server', () => {
@@ -81,7 +79,6 @@ describe('servers source of truth', () => {
       Object.keys(getAntigravityMcpConfig(servers).mcpServers),
       Object.keys(getOpenCodeMcpConfig(servers).mcp),
       Object.keys(getOmpMcpConfig(servers).mcpServers),
-      getTernMcpConfig(servers).agents.mcp.map(entry => entry.name),
     ]
     for (const keys of outputs) {
       expect(keys.length).toBeGreaterThan(0)

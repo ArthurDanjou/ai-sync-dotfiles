@@ -4,7 +4,6 @@ import {
   codexSectionOwner,
   deepEqual,
   mergeCodexToml,
-  mergeMcpList,
   mergeServers,
   renderCodexBlock,
   stripJsonc,
@@ -52,26 +51,6 @@ describe('mergeServers', () => {
       keep: 1,
       current: 3,
     })
-  })
-})
-
-describe('mergeMcpList', () => {
-  test('replaces managed names, keeps local extras and drops retired names', () => {
-    const current = [
-      { name: 'mine', command: 'keep' },
-      { name: 'fetch', command: 'old' },
-      { name: 'old-name', command: 'gone' },
-    ]
-    const generated = [{ name: 'fetch', command: 'new' }]
-    expect(mergeMcpList(current, generated, ['old-name'])).toEqual([
-      { name: 'mine', command: 'keep' },
-      { name: 'fetch', command: 'new' },
-    ])
-  })
-
-  test('treats a missing or non-array value as empty', () => {
-    expect(mergeMcpList(undefined, [{ name: 'a' }])).toEqual([{ name: 'a' }])
-    expect(mergeMcpList({ nope: true }, [])).toEqual([])
   })
 })
 

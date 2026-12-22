@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { ternConfigDir } from '../scripts/setup/install'
 import { makeTempDir, repoPath, repoRoot } from './helpers'
 
 const installScript = repoPath('scripts', 'setup', 'install.ts')
@@ -223,52 +222,6 @@ describe('omp installer', () => {
   })
 })
 
-describe('tern installer', () => {
-  test('merges the agents.mcp list and preserves local entries and settings', () => {
-    const home = freshHome()
-    const settingsPath = path.join(ternConfigDir(home), 'settings.json')
-    fs.mkdirSync(path.dirname(settingsPath), { recursive: true })
-    fs.writeFileSync(
-      settingsPath,
-      JSON.stringify({
-        theme: 'mine',
-        agents: {
-          keep_tui: true,
-          mcp: [
-            { name: 'mine', command: 'keep' },
-            { name: 'artmeal', command: 'old' },
-          ],
-        },
-      }),
-    )
-    expect(runInstall(home, 'tern').status).toBe(0)
-    const settings = readJson(settingsPath)
-    expect(settings.theme).toBe('mine')
-    expect(settings.agents.keep_tui).toBe(true)
-    expect(settings.agents.mcp.find((s: any) => s.name === 'mine')).toEqual({
-      name: 'mine',
-      command: 'keep',
-    })
-    expect(settings.agents.mcp.filter((s: any) => s.name === 'artmeal')).toHaveLength(1)
-    expect(settings.agents.mcp.find((s: any) => s.name === 'artmeal').command).toBe('uvx')
-    expect(settings.agents.mcp.find((s: any) => s.name === 'context7')).toEqual({
-      name: 'context7',
-      transport: 'http',
-      url: 'https://mcp.context7.com/mcp',
-      enabled: true,
-    })
-  })
-
-  test('corrupt configs fail without writing anything', () => {
-    const home = freshHome()
-    const settingsPath = path.join(ternConfigDir(home), 'settings.json')
-    fs.mkdirSync(path.dirname(settingsPath), { recursive: true })
-    fs.writeFileSync(settingsPath, '{corrupt')
-    expect(runInstall(home, 'tern').status).not.toBe(0)
-    expect(fs.readFileSync(settingsPath, 'utf-8')).toBe('{corrupt')
-  })
-})
-
 describe('full install', () => {
   test('every platform lands and instructions deploy', () => {
     const home = freshHome()
@@ -281,7 +234,6 @@ describe('full install', () => {
       path.join(home, '.codex', 'config.toml'),
       path.join(home, '.gemini', 'config', 'mcp_config.json'),
       path.join(home, '.omp', 'agent', 'mcp.json'),
-      path.join(ternConfigDir(home), 'settings.json'),
     ]
     for (const file of expected) {
       expect(fs.existsSync(file), `missing ${file}`).toBe(true)
