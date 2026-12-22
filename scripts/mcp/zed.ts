@@ -12,7 +12,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv, getStdioServers, splitCommand } from './helper'
+import { filterEnv, getStdioServers, serversForPlatform, splitCommand } from './helper'
 
 export interface ZedMcpConfig {
   context_servers: Record<string, ZedMcpServer>
@@ -27,7 +27,7 @@ export interface ZedMcpServer {
 export function getZedMcpConfig(servers: McpServerDefinition[]): ZedMcpConfig {
   const context_servers: Record<string, ZedMcpServer> = {}
 
-  for (const server of getStdioServers(servers)) {
+  for (const server of getStdioServers(serversForPlatform(servers, 'zed'))) {
     if (!server.command) continue
 
     const { command, args } = splitCommand(server)

@@ -9,7 +9,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv, splitCommand } from './helper'
+import { filterEnv, serversForPlatform, splitCommand } from './helper'
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ export function getClaudeCodeMcpConfig(
 ): ClaudeCodeMcpConfig {
   const mcpServers: Record<string, ClaudeCodeMcpServer> = {}
 
-  for (const server of servers) {
+  for (const server of serversForPlatform(servers, 'claudeCode')) {
     if (server.type === 'remote' && server.url) {
       const entry: ClaudeCodeMcpRemoteServer = {
         type: 'http',

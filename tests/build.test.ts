@@ -10,6 +10,12 @@ const expectedKeys: Record<string, string> = {
   'opencode.json': 'mcp',
   'codex.json': 'mcp_servers',
   'antigravity.json': 'mcpServers',
+  'omp.json': 'mcpServers',
+}
+
+function hasPath(data: any, keyPath: string): boolean {
+  const value = keyPath.split('.').reduce((current, key) => current?.[key], data)
+  return value !== undefined && value !== null
 }
 
 describe('bun run build', () => {
@@ -18,7 +24,7 @@ describe('bun run build', () => {
     for (const [file, key] of Object.entries(expectedKeys)) {
       const raw = fs.readFileSync(repoPath('mcp', file), 'utf-8')
       const parsed = JSON.parse(raw)
-      expect(Object.keys(parsed), `${file} needs a ${key} key`).toContain(key)
+      expect(hasPath(parsed, key), `${file} needs a ${key} key`).toBe(true)
     }
   }, 60_000)
 })

@@ -21,7 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { retiredServers } from '../servers'
+import { excludedServersForPlatform, retiredServers, type McpPlatform } from '../servers'
 import { purgeOldBackups, RETENTION_DAYS } from './backups'
 
 const home = process.env.HOME || process.env.USERPROFILE || ''
@@ -33,6 +33,10 @@ if (!home) {
 // Repo root resolved from this file, never from the caller cwd.
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const fromRepo = (p: string) => path.join(repo, p)
+const retiredFor = (platform: McpPlatform) => [
+  ...retiredServers,
+  ...excludedServersForPlatform(platform),
+]
 
 // ── Target paths ────────────────────────────────────────────────
 
@@ -52,6 +56,7 @@ export function getTargets() {
     opencodeDir: path.join(home, '.config', 'opencode'),
     antigravity: path.join(home, '.gemini', 'config', 'mcp_config.json'),
     antigravityDir: path.join(home, '.gemini'),
+    omp: path.join(home, '.omp', 'agent', 'mcp.json'),
   }
 }
 
@@ -220,7 +225,7 @@ function installZed(): boolean {
   }
 
   // Merge only the context_servers key into the existing settings
-  current.context_servers = mergeServers(current.context_servers, mcpConfig.context_servers ?? {}, retiredServers)
+  current.context_servers = mergeServers(current.context_servers, mcpConfig.context_servers ?? {}, retiredFor('zed'))
 
   writeJson(zedPath, current)
   console.log('  → Restart Zed (or run "zed: reload settings")')
@@ -244,7 +249,7 @@ function installClaude(): boolean {
   const current = read.data
 
   // Merge mcpServers, preserving local custom servers
-  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredServers)
+  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('claude'))
 
   writeJson(claudePath, current)
   console.log('  → Restart Claude Desktop')
@@ -285,18 +290,18 @@ function installClaudeCode(): boolean {
     for (const name of Object.keys(servers)) {
       if (name in generated) present[name] = generated[name]
     }
-    project.mcpServers = mergeServers(servers, present, retiredServers)
+    project.mcpServers = mergeServers(servers, present, retiredFor('claudeCode'))
   }
 
   // Set mcpServers under the current project
   const existing = current.projects[projectPath].mcpServers
-  current.projects[projectPath].mcpServers = mergeServers(existing, generated, retiredServers)
+  current.projects[projectPath].mcpServers = mergeServers(existing, generated, retiredFor('claudeCode'))
 
   // Remote installs (install-server.ts) run from the dotfiles copy,
   // not a real project. User-scope servers (top-level mcpServers)
   // apply to every project on that machine.
   if (process.env.DOTFILES_CLAUDE_CODE_USER_SCOPE === '1') {
-    current.mcpServers = mergeServers(current.mcpServers, generated, retiredServers)
+    current.mcpServers = mergeServers(current.mcpServers, generated, retiredFor('claudeCode'))
   }
 
   writeJson(claudeCodePath, current)
@@ -370,7 +375,7 @@ function installOpenCode(): boolean {
   }
 
   // Merge the mcp section, preserving local custom servers
-  current.mcp = mergeServers(current.mcp, mcpConfig.mcp ?? {}, retiredServers)
+  current.mcp = mergeServers(current.mcp, mcpConfig.mcp ?? {}, retiredFor('opencode'))
 
   writeJson(opencodePath, current)
   console.log('  → Restart OpenCode')
@@ -394,10 +399,33 @@ function installAntigravity(): boolean {
   const current = read.data
 
   // Merge mcpServers, preserving local custom servers
-  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredServers)
+  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('antigravity'))
 
   writeJson(antigravityPath, current)
   console.log('  → Restart Antigravity (or reload MCP servers)')
+  return true
+}
+
+function installOmp(): boolean {
+  const { omp: ompPath } = getTargets()
+  const mcpRead = readJsonSafe(fromRepo('./mcp/omp.json'))
+  if (mcpRead.missing || mcpRead.corrupt) {
+    console.error('  ✗ ./mcp/omp.json is missing or invalid. Run "bun run build" first.')
+    return false
+  }
+  const mcpConfig = mcpRead.data
+  const read = readJsonSafe(ompPath)
+
+  if (read.corrupt) {
+    console.error(`  ✗ ${ompPath} is not valid JSON. Fix it manually, nothing was written.`)
+    return false
+  }
+  const current = read.data
+
+  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('omp'))
+
+  writeJson(ompPath, current)
+  console.log('  → Restart omp (or run "/mcp reload")')
   return true
 }
 
@@ -501,7 +529,7 @@ function installCodex(): boolean {
   } catch {
     // Fresh machine, the managed block becomes the whole file.
   }
-  const wanted = mergeCodexToml(current, mcpRead.data.mcp_servers ?? {}, retiredServers)
+  const wanted = mergeCodexToml(current, mcpRead.data.mcp_servers ?? {}, retiredFor('codex'))
   if (current === wanted) {
     console.log(`  = ${codexPath} (unchanged)`)
     return true
@@ -576,7 +604,7 @@ function installAntigravityInstructions() {
 
 // ── Main ────────────────────────────────────────────────────────
 
-const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity']
+const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity', 'omp']
 
 function main() {
   const args = process.argv.slice(2)
@@ -632,6 +660,12 @@ function main() {
   if (targets.has('antigravity')) {
     console.log('Google Antigravity:')
     ok = installAntigravity() && ok
+    console.log()
+  }
+
+  if (targets.has('omp')) {
+    console.log('Oh My Pi (omp):')
+    ok = installOmp() && ok
     console.log()
   }
 

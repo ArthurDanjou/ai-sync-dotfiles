@@ -23,7 +23,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv } from './helper'
+import { filterEnv, serversForPlatform } from './helper'
 
 export interface OpenCodeMcpConfig {
   mcp: Record<string, OpenCodeMcpServer>
@@ -50,7 +50,7 @@ export function getOpenCodeMcpConfig(
 ): OpenCodeMcpConfig {
   const mcp: Record<string, OpenCodeMcpServer> = {}
 
-  for (const server of servers) {
+  for (const server of serversForPlatform(servers, 'opencode')) {
     if (server.type === 'remote' && server.url) {
       mcp[server.name] = {
         type: 'remote',

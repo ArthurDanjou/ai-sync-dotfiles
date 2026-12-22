@@ -13,7 +13,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv, splitCommand } from './helper'
+import { filterEnv, serversForPlatform, splitCommand } from './helper'
 
 export interface AntigravityMcpConfig {
   mcpServers: Record<string, AntigravityMcpServer>
@@ -39,7 +39,7 @@ export function getAntigravityMcpConfig(
 ): AntigravityMcpConfig {
   const mcpServers: Record<string, AntigravityMcpServer> = {}
 
-  for (const server of servers) {
+  for (const server of serversForPlatform(servers, 'antigravity')) {
     if (server.type === 'remote' && server.url) {
       const entry: AntigravityMcpRemoteServer = {
         serverUrl: server.url,

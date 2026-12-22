@@ -1,5 +1,6 @@
 tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap", trusted: true
+tap "can1357/tap", trusted: true
 tap "encoredev/tap", trusted: true
 tap "libsql/sqld", trusted: true
 tap "localstack/tap", trusted: true
@@ -124,6 +125,8 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # The AI coding agent built for the terminal.
 brew "anomalyco/tap/opencode", trusted: true
+# Coding agent with the IDE wired in
+brew "can1357/tap/omp", trusted: true
 # Incredibly fast JavaScript runtime, bundler, transpiler and package manager - all in one.
 brew "oven-sh/bun/bun", trusted: true
 # Localias is a tool for developers to securely manage local aliases for development servers.

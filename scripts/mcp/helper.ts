@@ -3,7 +3,17 @@
  * Mirrors the pattern from theme-artlab/scripts/helper.ts
  */
 
-import type { McpServerDefinition } from '../servers'
+import type { McpPlatform, McpServerDefinition } from '../servers'
+
+/**
+ * Drop servers a platform opts out of (covered by a built-in tool).
+ */
+export function serversForPlatform(
+  servers: McpServerDefinition[],
+  platform: McpPlatform,
+): McpServerDefinition[] {
+  return servers.filter(s => !s.excludedPlatforms?.includes(platform))
+}
 
 /**
  * Filter servers that are appropriate for a given platform.
