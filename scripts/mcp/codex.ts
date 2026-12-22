@@ -11,7 +11,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv, splitCommand } from './helper'
+import { filterEnv, serversForPlatform, splitCommand } from './helper'
 
 export interface CodexMcpConfig {
   mcp_servers: Record<string, CodexMcpServer>
@@ -37,7 +37,7 @@ export function getCodexMcpConfig(
 ): CodexMcpConfig {
   const mcp_servers: Record<string, CodexMcpServer> = {}
 
-  for (const server of servers) {
+  for (const server of serversForPlatform(servers, 'codex')) {
     if (server.type === 'remote' && server.url) {
       const entry: CodexMcpRemoteServer = {
         url: server.url,

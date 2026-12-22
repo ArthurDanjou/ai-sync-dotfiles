@@ -6,6 +6,8 @@ import { getClaudeCodeMcpConfig } from '../scripts/mcp/claude-code'
 import { getCodexMcpConfig } from '../scripts/mcp/codex'
 import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
+import { getOmpMcpConfig } from '../scripts/mcp/omp'
+import { getTernMcpConfig } from '../scripts/mcp/tern'
 
 describe('servers source of truth', () => {
   test('names are unique and non-empty', () => {
@@ -40,6 +42,8 @@ describe('servers source of truth', () => {
     expect(() => getCodexMcpConfig(servers)).not.toThrow()
     expect(() => getAntigravityMcpConfig(servers)).not.toThrow()
     expect(() => getOpenCodeMcpConfig(servers)).not.toThrow()
+    expect(() => getOmpMcpConfig(servers)).not.toThrow()
+    expect(() => getTernMcpConfig(servers)).not.toThrow()
   })
 
   test('the local profile keeps every server', () => {
@@ -50,15 +54,21 @@ describe('servers source of truth', () => {
     const remote = serversForProfile(servers, 'server')
     const remoteNames = new Set(remote.map(s => s.name))
     // Mac binaries and Mac-local services never ship to a server.
-    // proxmox carries an elevated-capability token, filesystem a Mac
-    // path; both stay off remote machines too.
-    for (const name of ['zotero', 'artnotes', 'artmusic', 'proxmox', 'filesystem']) {
+    // proxmox carries an elevated-capability token, cap a Mac app;
+    // both stay off remote machines too.
+    for (const name of ['zotero', 'artnotes', 'artmusic', 'proxmox', 'cap']) {
       expect(remoteNames.has(name), `${name} should be local-only`).toBe(false)
       expect(servers.find(s => s.name === name)?.profiles).toEqual(['local'])
     }
     // Untagged servers ship everywhere.
-    expect(remoteNames.has('github')).toBe(true)
+    expect(remoteNames.has('artmeal')).toBe(true)
     expect(remoteNames.has('context7')).toBe(true)
+  })
+
+  test('platform exclusions drop the server only from that platform', () => {
+    expect(getOmpMcpConfig(servers).mcpServers.artnotes).toBeUndefined()
+    expect(getClaudeMcpConfig(servers).mcpServers.artnotes).toBeDefined()
+    expect(getOpenCodeMcpConfig(servers).mcp.artnotes).toBeDefined()
   })
 
   test('generated keys are always a subset of declared server names', () => {
@@ -70,6 +80,8 @@ describe('servers source of truth', () => {
       Object.keys(getCodexMcpConfig(servers).mcp_servers),
       Object.keys(getAntigravityMcpConfig(servers).mcpServers),
       Object.keys(getOpenCodeMcpConfig(servers).mcp),
+      Object.keys(getOmpMcpConfig(servers).mcpServers),
+      getTernMcpConfig(servers).agents.mcp.map(entry => entry.name),
     ]
     for (const keys of outputs) {
       expect(keys.length).toBeGreaterThan(0)

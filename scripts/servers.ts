@@ -9,6 +9,16 @@
  * hardcoded in the repository.
  */
 
+export type McpPlatform =
+  | 'zed'
+  | 'claude'
+  | 'claudeCode'
+  | 'opencode'
+  | 'codex'
+  | 'antigravity'
+  | 'omp'
+  | 'tern'
+
 export interface McpServerDefinition {
   /** Unique identifier for the server (used as the key in configs) */
   name: string
@@ -46,7 +56,7 @@ export interface McpServerDefinition {
    * Values are fallbacks; set the corresponding env var at runtime to override.
    */
   env?: Record<string, string>
-  /** Whether the server is enabled by default (only meaningful for OpenCode) */
+  /** Whether the server is enabled by default (OpenCode, omp and Tern) */
   enabled?: boolean
   /**
    * Install profiles this server belongs to, e.g. ['local'] for a
@@ -55,6 +65,12 @@ export interface McpServerDefinition {
    * profile used by install-server.ts.
    */
   profiles?: string[]
+  /**
+   * Platforms that should not emit this server, e.g. ['omp'] when a
+   * native tool covers the same capability. Install also removes the
+   * server from that platform's live config.
+   */
+  excludedPlatforms?: McpPlatform[]
 }
 
 /**
@@ -65,35 +81,6 @@ export const servers: McpServerDefinition[] = [
   // ───── stdio servers ─────
 
   {
-    name: 'filesystem',
-    type: 'stdio',
-    command: 'bunx',
-    args: ['-y', '@modelcontextprotocol/server-filesystem', '~/Workspace'],
-    profiles: ['local'],
-    enabled: true,
-  },
-  {
-    name: 'sequential-thinking',
-    type: 'stdio',
-    command: 'bunx',
-    args: ['-y', '@modelcontextprotocol/server-sequential-thinking'],
-    enabled: true,
-  },
-  {
-    name: 'fetch',
-    type: 'stdio',
-    command: 'uvx',
-    args: ['mcp-server-fetch'],
-    enabled: true,
-  },
-  {
-    name: 'time',
-    type: 'stdio',
-    command: 'uvx',
-    args: ['mcp-server-time'],
-    enabled: true,
-  },
-  {
     name: 'firecrawl',
     type: 'stdio',
     command: 'bunx',
@@ -102,17 +89,6 @@ export const servers: McpServerDefinition[] = [
       FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY ?? '',
     },
     enabled: false,
-  },
-  {
-    name: 'github',
-    type: 'stdio',
-    command: 'bunx',
-    args: ['-y', '@modelcontextprotocol/server-github'],
-    env: {
-      GITHUB_PERSONAL_ACCESS_TOKEN:
-        process.env.GITHUB_PERSONAL_ACCESS_TOKEN ?? '',
-    },
-    enabled: true,
   },
   {
     name: 'arxiv',
@@ -174,6 +150,7 @@ export const servers: McpServerDefinition[] = [
     command: 'uvx',
     args: ['mcp-obsidian'],
     profiles: ['local'],
+    excludedPlatforms: ['omp'], // omp uses native vault:// via Obsidian CLI
     env: {
       OBSIDIAN_API_KEY: process.env.OBSIDIAN_API_KEY ?? '',
       OBSIDIAN_HOST: process.env.OBSIDIAN_HOST ?? '',
@@ -260,6 +237,11 @@ export const retiredServers: string[] = [
   'arr-mcp', // renamed artmedia
   'oleafly', // dropped
   'homelable', // dropped
+  'filesystem', // native read/write/edit/glob/grep/find in omp
+  'sequential-thinking', // built-in reasoning
+  'fetch', // native read for URLs and web_search in omp
+  'time', // shell date
+  'github', // native github tool (gh wrapper) in omp
 ]
 
 /**
@@ -272,4 +254,11 @@ export function serversForProfile(
   profile: string,
 ): McpServerDefinition[] {
   return all.filter(s => !s.profiles || s.profiles.includes(profile))
+}
+
+/** Server names that should be removed from the given platform's live config. */
+export function excludedServersForPlatform(platform: McpPlatform): string[] {
+  return servers
+    .filter(s => s.excludedPlatforms?.includes(platform))
+    .map(s => s.name)
 }

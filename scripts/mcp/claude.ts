@@ -17,7 +17,7 @@
  */
 
 import type { McpServerDefinition } from '../servers'
-import { filterEnv, splitCommand } from './helper'
+import { filterEnv, serversForPlatform, splitCommand } from './helper'
 
 export interface ClaudeMcpConfig {
   mcpServers: Record<string, ClaudeMcpServer>
@@ -33,7 +33,7 @@ export function getClaudeMcpConfig(
 ): ClaudeMcpConfig {
   const mcpServers: Record<string, ClaudeMcpServer> = {}
 
-  for (const server of servers) {
+  for (const server of serversForPlatform(servers, 'claude')) {
     if (server.type === 'remote' && server.url) {
       mcpServers[server.name] = { url: server.url }
     } else if (server.type === 'stdio' && server.command) {

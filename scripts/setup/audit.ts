@@ -45,6 +45,8 @@ export const MUST_BE_IGNORED = [
   'mcp/opencode.json',
   'mcp/codex.json',
   'mcp/antigravity.json',
+  'mcp/omp.json',
+  'mcp/tern.json',
 ]
 
 function trackedFiles(): string[] {

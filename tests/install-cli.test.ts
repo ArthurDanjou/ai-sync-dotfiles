@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { ternConfigDir } from '../scripts/setup/install'
 import { makeTempDir, repoPath, repoRoot } from './helpers'
 
 const installScript = repoPath('scripts', 'setup', 'install.ts')
@@ -33,7 +34,7 @@ describe('zed installer', () => {
     const { status } = runInstall(home, 'zed')
     expect(status).toBe(0)
     const settings = readJson(path.join(home, '.config', 'zed', 'settings.json'))
-    expect(Object.keys(settings.context_servers)).toContain('fetch')
+    expect(Object.keys(settings.context_servers)).toContain('artmeal')
   })
 
   test('second run is idempotent and local servers survive', () => {
@@ -47,7 +48,7 @@ describe('zed installer', () => {
     expect(runInstall(home, 'zed').status).toBe(0)
     const once = readJson(settingsPath)
     expect(once.context_servers.mine).toEqual({ command: 'keep' })
-    expect(once.context_servers.fetch).toBeTruthy()
+    expect(once.context_servers.artmeal).toBeTruthy()
     expect(once.theme).toBe('mine')
 
     const second = runInstall(home, 'zed')
@@ -79,7 +80,7 @@ describe('claude desktop installer', () => {
     const config = readJson(configPath)
     expect(config.mcpServers.browse).toEqual({ command: 'browse' })
     expect(config.mcpServers.mine).toEqual({ command: 'keep' })
-    expect(Object.keys(config.mcpServers)).toContain('fetch')
+    expect(Object.keys(config.mcpServers)).toContain('artmeal')
   })
 })
 
@@ -90,7 +91,7 @@ describe('codex installer', () => {
     fs.mkdirSync(path.dirname(configPath), { recursive: true })
     fs.writeFileSync(
       configPath,
-      ['custom = true', '', '[mcp_servers.custom]', 'command = "keep"', '', '[mcp_servers.fetch]', 'command = "old"'].join('\n'),
+      ['custom = true', '', '[mcp_servers.custom]', 'command = "keep"', '', '[mcp_servers.artmeal]', 'command = "old"'].join('\n'),
     )
     expect(runInstall(home, 'codex').status).toBe(0)
     const merged = fs.readFileSync(configPath, 'utf-8')
@@ -106,7 +107,7 @@ describe('claude code installer', () => {
     const home = freshHome()
     expect(runInstall(home, 'claudeCode').status).toBe(0)
     const claudeJson = readJson(path.join(home, '.claude.json'))
-    expect(Object.keys(claudeJson.projects[repoRoot].mcpServers)).toContain('fetch')
+    expect(Object.keys(claudeJson.projects[repoRoot].mcpServers)).toContain('artmeal')
     const template = readJson(repoPath('config', 'claude', 'settings.json'))
     const settings = readJson(path.join(home, '.claude', 'settings.json'))
     for (const key of Object.keys(template)) {
@@ -123,9 +124,9 @@ describe('claude code installer', () => {
     })
     expect(result.status).toBe(0)
     const claudeJson = readJson(path.join(home, '.claude.json'))
-    expect(Object.keys(claudeJson.mcpServers)).toContain('fetch')
+    expect(Object.keys(claudeJson.mcpServers)).toContain('artmeal')
     // The project entry keeps working alongside user scope.
-    expect(Object.keys(claudeJson.projects[repoRoot].mcpServers)).toContain('fetch')
+    expect(Object.keys(claudeJson.projects[repoRoot].mcpServers)).toContain('artmeal')
   })
 
   test('without the flag the top-level mcpServers stays untouched', () => {
@@ -145,7 +146,7 @@ describe('claude code installer', () => {
           '/tmp/other-project': {
             mcpServers: {
               'arr-mcp': { url: 'https://stale' },
-              fetch: { command: 'old' },
+              artmeal: { command: 'old' },
               mine: { command: 'keep' },
             },
           },
@@ -155,7 +156,7 @@ describe('claude code installer', () => {
     expect(runInstall(home, 'claudeCode').status).toBe(0)
     const project = readJson(claudeJsonPath).projects['/tmp/other-project']
     expect(project.mcpServers['arr-mcp']).toBeUndefined()
-    expect(project.mcpServers.fetch.command).not.toBe('old')
+    expect(project.mcpServers.artmeal.command).not.toBe('old')
     expect(project.mcpServers.mine).toEqual({ command: 'keep' })
   })
 })
@@ -172,7 +173,7 @@ describe('antigravity installer', () => {
     expect(runInstall(home, 'antigravity').status).toBe(0)
     const config = readJson(configPath)
     expect(config.mcpServers.mine).toEqual({ command: 'keep' })
-    expect(config.mcpServers.fetch.command).toBe('uvx')
+    expect(config.mcpServers.artmeal.command).toBe('uvx')
     expect(config.mcpServers.context7.serverUrl).toBe('https://mcp.context7.com/mcp')
     expect(config.theme).toBe('mine')
   })
@@ -187,6 +188,87 @@ describe('antigravity installer', () => {
   })
 })
 
+describe('omp installer', () => {
+  test('writes mcpServers globally and preserves local servers', () => {
+    const home = freshHome()
+    const configPath = path.join(home, '.omp', 'agent', 'mcp.json')
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.writeFileSync(
+      configPath,
+      JSON.stringify({
+        mcpServers: { mine: { command: 'keep' }, artnotes: { command: 'old' } },
+        extra: true,
+      }),
+    )
+    expect(runInstall(home, 'omp').status).toBe(0)
+    const config = readJson(configPath)
+    expect(config.extra).toBe(true)
+    expect(config.mcpServers.mine).toEqual({ command: 'keep' })
+    expect(config.mcpServers.artnotes).toBeUndefined()
+    expect(config.mcpServers.artmeal.command).toBe('uvx')
+    expect(config.mcpServers.context7).toEqual({
+      type: 'http',
+      url: 'https://mcp.context7.com/mcp',
+      enabled: true,
+    })
+  })
+
+  test('corrupt configs fail without writing anything', () => {
+    const home = freshHome()
+    const configPath = path.join(home, '.omp', 'agent', 'mcp.json')
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.writeFileSync(configPath, '{corrupt')
+    expect(runInstall(home, 'omp').status).not.toBe(0)
+    expect(fs.readFileSync(configPath, 'utf-8')).toBe('{corrupt')
+  })
+})
+
+describe('tern installer', () => {
+  test('merges the agents.mcp list and preserves local entries and settings', () => {
+    const home = freshHome()
+    const settingsPath = path.join(ternConfigDir(home), 'settings.json')
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true })
+    fs.writeFileSync(
+      settingsPath,
+      JSON.stringify({
+        theme: 'mine',
+        agents: {
+          keep_tui: true,
+          mcp: [
+            { name: 'mine', command: 'keep' },
+            { name: 'artmeal', command: 'old' },
+          ],
+        },
+      }),
+    )
+    expect(runInstall(home, 'tern').status).toBe(0)
+    const settings = readJson(settingsPath)
+    expect(settings.theme).toBe('mine')
+    expect(settings.agents.keep_tui).toBe(true)
+    expect(settings.agents.mcp.find((s: any) => s.name === 'mine')).toEqual({
+      name: 'mine',
+      command: 'keep',
+    })
+    expect(settings.agents.mcp.filter((s: any) => s.name === 'artmeal')).toHaveLength(1)
+    expect(settings.agents.mcp.find((s: any) => s.name === 'artmeal').command).toBe('uvx')
+    expect(settings.agents.mcp.find((s: any) => s.name === 'context7')).toEqual({
+      name: 'context7',
+      transport: 'http',
+      url: 'https://mcp.context7.com/mcp',
+      enabled: true,
+    })
+  })
+
+  test('corrupt configs fail without writing anything', () => {
+    const home = freshHome()
+    const settingsPath = path.join(ternConfigDir(home), 'settings.json')
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true })
+    fs.writeFileSync(settingsPath, '{corrupt')
+    expect(runInstall(home, 'tern').status).not.toBe(0)
+    expect(fs.readFileSync(settingsPath, 'utf-8')).toBe('{corrupt')
+  })
+})
+
 describe('full install', () => {
   test('every platform lands and instructions deploy', () => {
     const home = freshHome()
@@ -198,6 +280,8 @@ describe('full install', () => {
       path.join(home, '.config', 'opencode', 'opencode.jsonc'),
       path.join(home, '.codex', 'config.toml'),
       path.join(home, '.gemini', 'config', 'mcp_config.json'),
+      path.join(home, '.omp', 'agent', 'mcp.json'),
+      path.join(ternConfigDir(home), 'settings.json'),
     ]
     for (const file of expected) {
       expect(fs.existsSync(file), `missing ${file}`).toBe(true)

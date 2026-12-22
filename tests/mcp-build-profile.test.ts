@@ -19,11 +19,19 @@ const SECTIONS: Array<[file: string, section: string]> = [
   ['opencode.json', 'mcp'],
   ['codex.json', 'mcp_servers'],
   ['antigravity.json', 'mcpServers'],
+  ['omp.json', 'mcpServers'],
+  ['tern.json', 'agents.mcp'],
 ]
+
+function sectionValue(data: any, section: string): any {
+  return section.split('.').reduce((value, key) => value?.[key], data)
+}
 
 function keysFor(dir: string, [file, section]: [string, string]): string[] {
   const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'))
-  return Object.keys(data[section] ?? {})
+  const value = sectionValue(data, section)
+  // Tern stores MCP servers as a named array, the other platforms as an object.
+  return Array.isArray(value) ? value.map((entry: any) => entry.name) : Object.keys(value ?? {})
 }
 
 describe('profile builds (end to end)', () => {
@@ -32,10 +40,10 @@ describe('profile builds (end to end)', () => {
     await main('server', dir)
     for (const entry of SECTIONS) {
       const keys = keysFor(dir, entry)
-      for (const local of ['zotero', 'artnotes', 'artmusic', 'proxmox', 'filesystem']) {
+      for (const local of ['zotero', 'artnotes', 'artmusic', 'proxmox', 'cap']) {
         expect(keys, `${local} leaked into ${entry[0]}`).not.toContain(local)
       }
-      expect(keys, `universal servers missing from ${entry[0]}`).toContain('github')
+      expect(keys, `universal servers missing from ${entry[0]}`).toContain('artmeal')
       // Zed only emits stdio servers, remote ones never appear there.
       if (entry[0] !== 'zed.json') {
         expect(keys, `remote servers missing from ${entry[0]}`).toContain('context7')
