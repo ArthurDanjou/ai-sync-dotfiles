@@ -151,6 +151,7 @@ export function replaceWithBackup(dst: string, write: () => void) {
     } else {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-')
       fs.copyFileSync(dst, `${dst}.bak-${stamp}`)
+      fs.unlinkSync(dst)
     }
   } catch {
     // No existing file, nothing to back up.

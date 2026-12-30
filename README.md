@@ -31,7 +31,7 @@ dotfiles/
 │   ├── opencode/opencode.jsonc ← Without mcp block (managed by MCP)
 │   ├── opencode/tui.json
 │   ├── opencode/agents/
-├── skills/                 ← Source of truth: 41 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
+├── skills/                 ← Source of truth: 36 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
 ├── scripts/
 │   ├── servers.ts          ← Source of truth: all MCP servers defined here (edit me)
 │   ├── instructions.md     ← Source of truth for AGENTS.md instructions (edit me)

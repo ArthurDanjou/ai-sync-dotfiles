@@ -5,6 +5,7 @@ import process from 'node:process'
 import {
   getTargets,
   readJsonSafe,
+  replaceWithBackup,
   writeJson,
 } from '../scripts/setup/install'
 import { makeTempDir } from './helpers'
@@ -91,6 +92,22 @@ describe('writeJson', () => {
     writeJson(link, { a: 1 })
     expect(fs.lstatSync(link).isSymbolicLink()).toBe(false)
     expect(JSON.parse(fs.readFileSync(link, 'utf-8'))).toEqual({ a: 1 })
+  })
+})
+
+describe('replaceWithBackup', () => {
+  test('replaces a regular file with a symlink after backing it up', () => {
+    const dir = makeTempDir('replace')
+    temps.push(dir)
+    const dst = path.join(dir, 'AGENTS.md')
+    const src = path.join(dir, 'src.md')
+    fs.writeFileSync(dst, 'v1')
+    fs.writeFileSync(src, 'v2')
+    replaceWithBackup(dst, () => fs.symlinkSync(src, dst))
+    expect(fs.readlinkSync(dst)).toBe(src)
+    const bak = fs.readdirSync(dir).find(f => f.startsWith('AGENTS.md.bak-'))
+    expect(bak).toBeTruthy()
+    expect(fs.readFileSync(path.join(dir, bak!), 'utf-8')).toBe('v1')
   })
 })
 
