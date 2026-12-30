@@ -1,6 +1,6 @@
 # Dotfiles
 
-Mac dotfiles with centralised MCP server configuration, exported to the correct format for **Zed**, **OpenCode**, **Claude Desktop**, **Claude Code CLI**, **Codex CLI**, **Google Antigravity** and **Oh My Pi (omp)**.
+Mac dotfiles with centralised MCP server configuration, exported to the correct format for **OpenCode**, **Google Antigravity** and **Oh My Pi (omp)**.
 
 Inspired by the pattern from [theme-artlab](https://github.com/ArthurDanjou/theme-artlab): one source of truth, multiple platform outputs.
 
@@ -21,31 +21,25 @@ dotfiles/
 │       └── private           ← Local hosts (git-ignored), symlinked to ~/.ssh/private
 ├── config/                 ← Symlinked to ~/.config via `bun run setup`, except:
 │   │   Managed configs (copy-if-missing + MCP merge, never symlinked):
-│   │   zed/settings.json, opencode/opencode.jsonc, claude/settings.json
+│   │   opencode/opencode.jsonc
 │   ├── starship/starship.toml
 │   ├── rex/init.lua        ← Symlinked to ~/.config/rex/init.lua
 │   ├── rex/themes/         ← Ghostty-format palettes, import in Rex Settings > Themes
-│   ├── zed/settings.json   ← Without context_servers (managed by MCP)
-│   ├── zed/keymap.json
-│   ├── zed/tasks.json
-│   ├── zed/themes/artlab.json
+│   ├── rscode/argv.json        ← Enables the resolvers proposed API for Open Remote - SSH
+│   ├── rscode/settings.json    ← Symlinked to ~/.rscode/User/settings.json
+│   ├── rscode/keybindings.json ← Symlinked to ~/.rscode/User/keybindings.json
+│   ├── rscode/tasks.json       ← Symlinked to ~/.rscode/User/tasks.json
 │   ├── gh/config.yml       ← Without hosts.yml (contains token)
 │   ├── opencode/opencode.jsonc ← Without mcp block (managed by MCP)
 │   ├── opencode/tui.json
 │   ├── opencode/AGENTS.md  ← Versioned copy of scripts/instructions.md
 │   ├── opencode/agents/
-│   ├── claude/settings.json ← Versioned keys only, merged at install, hooks stay
-├── skills/                 ← Source of truth: 42 kept skills, symlinked to ~/.agents/skills + ~/.claude/skills + ~/.config/opencode/skills + ~/.codex/skills + ~/.gemini/config/skills via `bun run setup`
-├── claude/CLAUDE.md        ← Versioned copy of scripts/instructions.md
+├── skills/                 ← Source of truth: 42 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
 ├── scripts/
 │   ├── servers.ts          ← Source of truth: all MCP servers defined here (edit me)
-│   ├── instructions.md     ← Source of truth for CLAUDE.md and AGENTS.md instructions (edit me)
-│   ├── commands/           ← Source of truth for commands, symlinked to opencode + claude code + codex (edit me)
+│   ├── instructions.md     ← Source of truth for AGENTS.md instructions (edit me)
+│   ├── commands/           ← Source of truth for commands, symlinked to opencode (edit me)
 │   ├── mcp/                ← MCP pipeline (build, no manual edits needed)
-│   │   ├── zed.ts          Formats servers for Zed (stdio only)
-│   │   ├── claude.ts       Formats servers for Claude Desktop
-│   │   ├── claude-code.ts  Formats servers for Claude Code CLI
-│   │   ├── codex.ts        Formats servers for Codex CLI ([mcp_servers.*] tables)
 │   │   ├── antigravity.ts  Formats servers for Google Antigravity (mcpServers, serverUrl)
 │   │   ├── opencode.ts     Formats servers for OpenCode (stdio + remote)
 │   │   ├── omp.ts          Formats servers for Oh My Pi (mcpServers, typed remote http)
@@ -94,6 +88,8 @@ Backups older than 3 days are deleted automatically at the start of every `setup
 
 Rex reads `~/.config/rex/init.lua`, which `bun run setup` symlinks to the repo. Rex does not read theme files from disk, so import `config/rex/themes/artlab-dark` and `artlab-light` once through Settings > Themes > Import Theme, then reload bindings with `rex config reload`.
 
+RSCode reads `~/.rscode/User/settings.json`, `keybindings.json` and `tasks.json`, which `bun run setup` symlinks to `config/rscode/`. `~/.rscode/argv.json` enables the `resolvers` proposed API required by `jeanp413.open-remote-ssh`; restart RSCode after changing it. The ArtLab theme is installed through the `arthurdanjou.theme-artlab` extension (already present locally); the language-server settings expect the rust-analyzer, ESLint, Tailwind CSS IntelliSense, LTeX, Prettier, ty, Ruff and basedpyright extensions where used.
+
 ### Build (regenerate platform configs)
 
 ```bash
@@ -106,16 +102,12 @@ This reads `scripts/servers.ts` and writes platform configs into `mcp/`.
 
 ```bash
 bun run install:all          # installs to all platforms
-bun run install:zed          # installs only Zed
-bun run install:claude       # installs only Claude Desktop
-bun run install:claude-code  # installs only Claude Code CLI
 bun run install:opencode     # installs only OpenCode
-bun run install:codex        # installs only Codex CLI
 bun run install:antigravity  # installs only Google Antigravity
 bun run install:omp          # installs only Oh My Pi (omp)
 ```
 
-Managed servers are merged per-server into the existing config: servers from the repo replace the whole entry (a local tweak inside a managed entry is overwritten), extra local servers are preserved, and names listed in `retiredServers` (`scripts/servers.ts`) are deleted, so a renamed or dropped server does not linger. A server removed from `servers` without being listed in `retiredServers` stays in place until deleted by hand. A timestamped `.bak` is written before any change. Symlinked destinations are replaced by regular files so generated secrets never leak back into the repo. Files that fail JSONC parsing are never overwritten. Every install also deploys `scripts/instructions.md` to `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, and `~/.gemini/AGENTS.md`, and merges `config/claude/settings.json` into `~/.claude/settings.json`. Note: `install:claude-code` writes under the `projects` entry of your current directory in `~/.claude.json`, so run it from the repo (or any intended project).
+Managed servers are merged per-server into the existing config: servers from the repo replace the whole entry (a local tweak inside a managed entry is overwritten), extra local servers are preserved, and names listed in `retiredServers` (`scripts/servers.ts`) are deleted, so a renamed or dropped server does not linger. A server removed from `servers` without being listed in `retiredServers` stays in place until deleted by hand. A timestamped `.bak` is written before any change. Symlinked destinations are replaced by regular files so generated secrets never leak back into the repo. Files that fail JSONC parsing are never overwritten. Every install also deploys `scripts/instructions.md` to `~/.config/opencode/AGENTS.md` and `~/.gemini/AGENTS.md`.
 
 Every push runs `bun run audit` via `hooks/pre-push` (installed by `bootstrap.sh`). It fails on token patterns in tracked files and verifies `.env` and `mcp/` stay ignored. CI (`.github/workflows/checks.yml`) runs the full `bun run check` pipeline, build plus typecheck plus tests plus audit, on every push and pull request.
 
@@ -133,15 +125,13 @@ Servers backed by a Mac-only binary or a Mac-local service carry `profiles: ['lo
 
 ## Adding a command
 
-Commands live in `scripts/commands/` as the single source of truth. `bun run setup` symlinks every file to `~/.config/opencode/commands`, `~/.claude/commands` and `~/.codex/prompts` so OpenCode, Claude Code and Codex see the same set everywhere. Only these three platforms support custom commands: Zed, Claude Desktop and Antigravity have no such mechanism.
+Commands live in `scripts/commands/` as the single source of truth. `bun run setup` symlinks every file to `~/.config/opencode/commands` so OpenCode sees the same set everywhere. Antigravity has no such mechanism.
 
-The shared format works everywhere: YAML frontmatter with a `description` field and `$ARGUMENTS` for the argument placeholder. Codex exposes each prompt as `/prompts:<name>`. Command files that need a specific platform must stay out of the shared directory.
+The shared format works everywhere: YAML frontmatter with a `description` field and `$ARGUMENTS` for the argument placeholder. Command files that need a specific platform must stay out of the shared directory.
 
 ## Adding a skill
 
-Skills live in `skills/` as the single source of truth. `bun run setup` symlinks every skill to `~/.agents/skills`, `~/.claude/skills`, `~/.config/opencode/skills`, `~/.codex/skills` and `~/.gemini/config/skills` so Claude Code, OpenCode, Codex and Antigravity see the same set everywhere.
-
-The Claude desktop app's Plugins > Skills panel only lists skills synced through your claude.ai account. Local skills in `~/.claude/skills` are loaded by Claude Code sessions, both in the terminal and in the app's Code tab, and are invoked with `/` even though they do not appear in that panel.
+Skills live in `skills/` as the single source of truth. `bun run setup` symlinks every skill to `~/.agents/skills`, `~/.config/opencode/skills` and `~/.gemini/config/skills` so agents, OpenCode and Antigravity see the same set everywhere.
 
 Run skill commands from `~/Workspace/dotfiles` to make the skill universal. The CLI defaults to project scope inside a git repo, which is exactly what keeps the skill versioned here. Use global scope only to trial a skill without versioning it.
 
@@ -149,7 +139,7 @@ Run skill commands from `~/Workspace/dotfiles` to make the skill universal. The 
 cd ~/Workspace/dotfiles
 bunx skills add <owner/repo> -l                    # preview available skills without installing
 bunx skills add <owner/repo> -s <skill-name> -y    # install one skill into ./skills/
-bun run setup                                      # symlink it to agents, claude and opencode
+bun run setup                                      # symlink it to agents, opencode and antigravity
 bun run check                                      # build plus typecheck plus tests plus secret audit
 ```
 
@@ -168,14 +158,14 @@ If a variable is unset, the corresponding `env` block is omitted from the genera
 
 ## Platform format differences
 
-| Feature          | Zed                        | Claude Desktop             | Claude Code CLI           | OpenCode                              | Codex CLI                             | Google Antigravity                    | Oh My Pi (omp)                        |
-|------------------|----------------------------|----------------------------|---------------------------|---------------------------------------|---------------------------------------|---------------------------------------|---------------------------------------|
-| Config file      | `~/.config/zed/settings.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `~/.claude.json`        | `~/.config/opencode/opencode.jsonc`    | `~/.codex/config.toml`                | `~/.gemini/config/mcp_config.json`    | `~/.omp/agent/mcp.json`               |
-| Config key       | `context_servers`          | `mcpServers`               | `projects[…]mcpServers`   | `mcp`                                 | `mcp_servers`                         | `mcpServers`                          | `mcpServers`                          |
-| Remote servers   | ❌ Not supported           | ✅ Supported via `url`     | ✅ Supported (`type: http`) | ✅ Supported (`type: remote`)           | ✅ Supported via `url`                | ✅ Streamable HTTP via `serverUrl`     | ✅ Supported (`type: http`)           |
-| Command format   | `{ command, args }`        | `{ command, args }`        | `{ command, args }`       | `{ type: local, command: string[] }`  | `[mcp_servers.name]` TOML table       | `{ command, args }`                   | `{ command, args }`                   |
-| Env vars         | `env`                      | `env`                      | `env`                     | `environment`                         | `[mcp_servers.name.env]`              | `env`                                 | `env`                                 |
-| Enable/disable   | —                          | —                          | —                         | `enabled`                             | —                                     | —                                     | `enabled`                             |
+| Feature          | OpenCode                              | Google Antigravity                    | Oh My Pi (omp)                        |
+|------------------|---------------------------------------|---------------------------------------|---------------------------------------|
+| Config file      | `~/.config/opencode/opencode.jsonc`    | `~/.gemini/config/mcp_config.json`    | `~/.omp/agent/mcp.json`               |
+| Config key       | `mcp`                                 | `mcpServers`                          | `mcpServers`                          |
+| Remote servers   | ✅ Supported (`type: remote`)           | ✅ Streamable HTTP via `serverUrl`     | ✅ Supported (`type: http`)           |
+| Command format   | `{ type: local, command: string[] }`  | `{ command, args }`                   | `{ command, args }`                   |
+| Env vars         | `environment`                         | `env`                                 | `env`                                 |
+| Enable/disable   | `enabled`                             | —                                     | `enabled`                             |
 
 ## License
 

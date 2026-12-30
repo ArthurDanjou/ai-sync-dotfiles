@@ -1,13 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  CODEX_MANAGED_MARKER,
-  codexSectionOwner,
   deepEqual,
-  mergeCodexToml,
   mergeServers,
-  renderCodexBlock,
   stripJsonc,
-  tomlString,
 } from '../scripts/setup/install'
 
 describe('stripJsonc', () => {
@@ -54,64 +49,4 @@ describe('mergeServers', () => {
   })
 })
 
-describe('codex toml helpers', () => {
-  test('tomlString quotes values', () => {
-    expect(tomlString('a"b')).toBe('"a\\"b"')
-  })
 
-  test('renderCodexBlock renders stdio and remote servers', () => {
-    expect(renderCodexBlock('s', { command: 'bunx', args: ['-y', 'p'], env: { K: 'v' } }))
-      .toBe('[mcp_servers.s]\ncommand = "bunx"\nargs = ["-y", "p"]\n\n[mcp_servers.s.env]\nK = "v"')
-    expect(renderCodexBlock('r', { url: 'https://x', bearer_token_env_var: 'T' }))
-      .toBe('[mcp_servers.r]\nurl = "https://x"\nbearer_token_env_var = "T"')
-  })
-
-  test('codexSectionOwner maps headers to managed base names', () => {
-    const managed = new Set(['a'])
-    expect(codexSectionOwner('mcp_servers.a', managed)).toBe('a')
-    expect(codexSectionOwner('mcp_servers.a.env', managed)).toBe('a')
-    expect(codexSectionOwner('mcp_servers.b', managed)).toBeNull()
-    expect(codexSectionOwner('other.a', managed)).toBeNull()
-  })
-
-  test('mergeCodexToml replaces managed blocks and preserves the rest', () => {
-    const generated = { a: { command: 'new' } }
-    const current = [
-      'top = true',
-      '',
-      '[mcp_servers.custom]',
-      'command = "keep"',
-      '',
-      '[mcp_servers.a]',
-      'command = "old"',
-    ].join('\n')
-    const merged = mergeCodexToml(current, generated)
-    expect(merged).toContain('[mcp_servers.custom]\ncommand = "keep"')
-    expect(merged).toContain('command = "new"')
-    expect(merged).not.toContain('"old"')
-    expect(merged).toContain(CODEX_MANAGED_MARKER)
-  })
-
-  test('mergeCodexToml drops retired sections without rendering them', () => {
-    const generated = { a: { command: 'new' } }
-    const current = [
-      'top = true',
-      '',
-      '[mcp_servers.old-name]',
-      'command = "stale"',
-      '',
-      '[mcp_servers.old-name.env]',
-      'K = "v"',
-    ].join('\n')
-    const merged = mergeCodexToml(current, generated, ['old-name'])
-    expect(merged).not.toContain('old-name')
-    expect(merged).not.toContain('stale')
-    expect(merged).toContain('[mcp_servers.a]')
-  })
-
-  test('mergeCodexToml is idempotent', () => {
-    const generated = { a: { command: 'x', args: ['y'] } }
-    const once = mergeCodexToml('', generated)
-    expect(mergeCodexToml(once, generated)).toBe(once)
-  })
-})

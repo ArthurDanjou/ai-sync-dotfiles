@@ -42,20 +42,17 @@ export function links(): Link[] {
     { src: src('Brewfile'), dst: dst('Brewfile') },
     { src: src('config/starship/starship.toml'), dst: dst('.config/starship.toml') },
     { src: src('config/rex/init.lua'), dst: dst('.config/rex/init.lua') },
-    { src: src('config/zed/keymap.json'), dst: dst('.config/zed/keymap.json') },
-    { src: src('config/zed/tasks.json'), dst: dst('.config/zed/tasks.json') },
-    { src: src('config/zed/themes/artlab.json'), dst: dst('.config/zed/themes/artlab.json') },
-    // Note: config/zed/settings.json and config/opencode/opencode.jsonc are
-    // intentionally NOT symlinked. They mix versioned base settings with
-    // generated MCP servers containing secrets. bootstrap.sh copies the
-    // template on first run if missing, then install.ts merges MCP servers.
+    { src: src('config/rscode/argv.json'), dst: dst('.rscode/argv.json') },
+    { src: src('config/rscode/settings.json'), dst: dst('.rscode/User/settings.json') },
+    { src: src('config/rscode/keybindings.json'), dst: dst('.rscode/User/keybindings.json') },
+    { src: src('config/rscode/tasks.json'), dst: dst('.rscode/User/tasks.json') },
+    // Note: config/opencode/opencode.jsonc is intentionally NOT symlinked.
+    // It mixes versioned base settings with generated MCP servers containing
+    // secrets. bootstrap.sh copies the template on first run if missing,
+    // then install.ts merges MCP servers.
     { src: src('config/gh/config.yml'), dst: dst('.config/gh/config.yml') },
     { src: src('config/opencode/tui.json'), dst: dst('.config/opencode/tui.json') },
     { src: src('config/opencode/AGENTS.md'), dst: dst('.config/opencode/AGENTS.md') },
-    { src: src('claude/CLAUDE.md'), dst: dst('.claude/CLAUDE.md') },
-    // Note: config/claude/settings.json follows the same principle for
-    // Claude Code settings: versioned keys merge at install via
-    // installClaudeCodeSettings, machine hooks stay untouched.
   ]
 }
 
@@ -196,22 +193,17 @@ function main() {
   console.log('Linking dotfiles...\n')
   for (const link of links()) linkOne(link)
   console.log('\nManaged configs (copy template if missing, MCP merged by install)...')
-  copyIfMissing(path.join(repo, 'config/zed/settings.json'), path.join(home, '.config/zed/settings.json'))
   copyIfMissing(path.join(repo, 'config/opencode/opencode.jsonc'), path.join(home, '.config/opencode/opencode.jsonc'))
   console.log('\nLinking SSH config (private hosts stay local)...')
   linkSshConfig()
   console.log('\nLinking opencode agents and commands...')
   linkDirContents(path.join(repo, 'config/opencode/agents'), path.join(home, '.config/opencode/agents'))
-  console.log('\nLinking commands to opencode, claude code and codex...')
-  linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.config/opencode/commands'))
-  linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.claude', 'commands'))
-  linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.codex', 'prompts'))
-  console.log('\nLinking skills (universal: agents + claude + opencode + antigravity)...')
+  console.log('\nLinking commands to opencode...')
+  linkDirContents(path.join(repo, 'scripts/commands'), path.join(home, '.config', 'opencode', 'commands'))
+  console.log('\nLinking skills (universal: agents + opencode + antigravity)...')
   linkSkillDirs(path.join(repo, 'skills'), [
     path.join(home, '.agents', 'skills'),
-    path.join(home, '.claude', 'skills'),
     path.join(home, '.config', 'opencode', 'skills'),
-    path.join(home, '.codex', 'skills'),
     path.join(home, '.gemini', 'config', 'skills'),
   ])
   console.log('\nDone. Restart your shell to apply changes.')

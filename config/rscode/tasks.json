@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Overleaf: sync",
+      "type": "shell",
+      "command": "ols",
+      "problemMatcher": []
+    },
+    {
+      "label": "Overleaf: push",
+      "type": "shell",
+      "command": "ols",
+      "args": ["-l"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Overleaf: PDF",
+      "type": "shell",
+      "command": "ols",
+      "args": ["download"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build PDF",
+      "type": "shell",
+      "command": "latexmk",
+      "args": ["-pdf", "main.tex"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Watch PDF",
+      "type": "shell",
+      "command": "latexmk",
+      "args": ["-pdf", "-pvc", "main.tex"],
+      "problemMatcher": []
+    }
+  ]
+}

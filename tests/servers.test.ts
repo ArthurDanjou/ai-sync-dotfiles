@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { servers, serversForProfile } from '../scripts/servers'
-import { getZedMcpConfig } from '../scripts/mcp/zed'
-import { getClaudeMcpConfig } from '../scripts/mcp/claude'
-import { getClaudeCodeMcpConfig } from '../scripts/mcp/claude-code'
-import { getCodexMcpConfig } from '../scripts/mcp/codex'
 import { getAntigravityMcpConfig } from '../scripts/mcp/antigravity'
 import { getOpenCodeMcpConfig } from '../scripts/mcp/opencode'
 import { getOmpMcpConfig } from '../scripts/mcp/omp'
@@ -35,10 +31,6 @@ describe('servers source of truth', () => {
   })
 
   test('every platform generator accepts the real list without crashing', () => {
-    expect(() => getZedMcpConfig(servers)).not.toThrow()
-    expect(() => getClaudeMcpConfig(servers)).not.toThrow()
-    expect(() => getClaudeCodeMcpConfig(servers)).not.toThrow()
-    expect(() => getCodexMcpConfig(servers)).not.toThrow()
     expect(() => getAntigravityMcpConfig(servers)).not.toThrow()
     expect(() => getOpenCodeMcpConfig(servers)).not.toThrow()
     expect(() => getOmpMcpConfig(servers)).not.toThrow()
@@ -65,17 +57,13 @@ describe('servers source of truth', () => {
 
   test('platform exclusions drop the server only from that platform', () => {
     expect(getOmpMcpConfig(servers).mcpServers.artnotes).toBeUndefined()
-    expect(getClaudeMcpConfig(servers).mcpServers.artnotes).toBeDefined()
     expect(getOpenCodeMcpConfig(servers).mcp.artnotes).toBeDefined()
+    expect(getAntigravityMcpConfig(servers).mcpServers.artnotes).toBeDefined()
   })
 
   test('generated keys are always a subset of declared server names', () => {
     const names = new Set(servers.map(s => s.name))
     const outputs = [
-      Object.keys(getZedMcpConfig(servers).context_servers),
-      Object.keys(getClaudeMcpConfig(servers).mcpServers),
-      Object.keys(getClaudeCodeMcpConfig(servers).mcpServers),
-      Object.keys(getCodexMcpConfig(servers).mcp_servers),
       Object.keys(getAntigravityMcpConfig(servers).mcpServers),
       Object.keys(getOpenCodeMcpConfig(servers).mcp),
       Object.keys(getOmpMcpConfig(servers).mcpServers),

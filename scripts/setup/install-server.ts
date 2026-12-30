@@ -16,15 +16,11 @@
  *      run through bunx and uvx, so bun is needed there anyway.
  *   5. Run scripts/setup/install.ts on the server for the chosen
  *      targets, with the same merge and backup behavior as locally.
- *      Claude Code servers land at user scope (top-level mcpServers
- *      in ~/.claude.json) so they apply to every project there.
  *
  * Usage:
  *   bun run install:server user@host
  *   bun run install:server my-alias          # any host from ~/.ssh/config
- *   bun run install:server user@host zed     # explicit target list
- *
- * Claude Desktop is Mac-only and refused here.
+ *   bun run install:server user@host opencode  # explicit target list
  */
 
 import type { SpawnSyncOptions } from 'node:child_process'
@@ -46,7 +42,6 @@ export const TAR_EXCLUDES = [
   './.env',
   './.env.*',
   './.agents',
-  './.claude',
   './skills-lock.json',
   // Local-only SSH hosts; the repo copy must never reach a remote server.
   './home/.ssh/private',
@@ -66,10 +61,9 @@ export function tarCreateArgs(tarball: string): string[] {
   ]
 }
 
-// Targets that make sense on a headless Linux server. Claude Desktop
-// is Mac-only; zed is allowed for a desktop Linux box.
-export const VALID_REMOTE_TARGETS = ['zed', 'claudeCode', 'opencode', 'codex', 'antigravity', 'omp']
-export const DEFAULT_REMOTE_TARGETS = ['opencode', 'claudeCode', 'codex']
+// Targets that make sense on a headless Linux server.
+export const VALID_REMOTE_TARGETS = ['opencode', 'antigravity', 'omp']
+export const DEFAULT_REMOTE_TARGETS = ['opencode']
 
 const BUN_INSTALL_CMD = 'curl -fsSL https://bun.sh/install | bash'
 
@@ -102,7 +96,7 @@ export function parseServerArgs(args: string[]): RemoteInstallPlan {
 /** Shell line executed on the server: PATH for a fresh bun install, then the installer. */
 export function buildRemoteCommand(targets: string[]): string {
   const run = `bun scripts/setup/install.ts ${targets.join(' ')}`
-  return `export PATH="$HOME/.bun/bin:$PATH" && cd ~/${REMOTE_DIR} && DOTFILES_CLAUDE_CODE_USER_SCOPE=1 ${run}`
+  return `export PATH="$HOME/.bun/bin:$PATH" && cd ~/${REMOTE_DIR} && ${run}`
 }
 
 // Repo root resolved from this file, never from the caller cwd.

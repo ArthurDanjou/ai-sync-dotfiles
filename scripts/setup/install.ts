@@ -12,7 +12,7 @@
  *
  * Usage:
  *   bun run install:all      # installs to all platforms
- *   bun run install:zed       # installs only Zed
+ *   bun run install:opencode  # installs only OpenCode
  *
  * Inspired by theme-artlab/scripts/install.ts
  */
@@ -42,16 +42,6 @@ const retiredFor = (platform: McpPlatform) => [
 
 export function getTargets() {
   return {
-    zed: path.join(home, '.config', 'zed', 'settings.json'),
-    claude: path.join(
-      home,
-      'Library',
-      'Application Support',
-      'Claude',
-      'claude_desktop_config.json',
-    ),
-    claudeCode: path.join(home, '.claude.json'),
-    claudeCodeDir: path.join(home, '.claude'),
     opencode: path.join(home, '.config', 'opencode', 'opencode.jsonc'),
     opencodeDir: path.join(home, '.config', 'opencode'),
     antigravity: path.join(home, '.gemini', 'config', 'mcp_config.json'),
@@ -200,155 +190,6 @@ export function mergeServers(current: any, generated: any, retired: string[] = [
 
 // ── Installers (MCP configs) ────────────────────────────────────
 
-function installZed(): boolean {
-  const { zed: zedPath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/zed.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/zed.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-  const read = readJsonSafe(zedPath)
-
-  if (read.corrupt) {
-    console.error(`  ✗ ${zedPath} is not valid JSONC. Fix it manually, nothing was written.`)
-    return false
-  }
-  // Fresh machine: seed base settings from the repo template so the
-  // theme and editor options survive. copyIfMissing would no-op later.
-  let current: Record<string, unknown>
-  if (read.missing) {
-    const seed = readJsonSafe(fromRepo('./config/zed/settings.json'))
-    current = !seed.missing && !seed.corrupt ? structuredClone(seed.data) : {}
-  } else {
-    current = read.data
-  }
-
-  // Merge only the context_servers key into the existing settings
-  current.context_servers = mergeServers(current.context_servers, mcpConfig.context_servers ?? {}, retiredFor('zed'))
-
-  writeJson(zedPath, current)
-  console.log('  → Restart Zed (or run "zed: reload settings")')
-  return true
-}
-
-function installClaude(): boolean {
-  const { claude: claudePath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/claude.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/claude.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-  const read = readJsonSafe(claudePath)
-
-  if (read.corrupt) {
-    console.error(`  ✗ ${claudePath} is not valid JSONC. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-
-  // Merge mcpServers, preserving local custom servers
-  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('claude'))
-
-  writeJson(claudePath, current)
-  console.log('  → Restart Claude Desktop')
-  return true
-}
-
-function installClaudeCode(): boolean {
-  const { claudeCode: claudeCodePath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/claude-code.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/claude-code.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-
-  const read = readJsonSafe(claudeCodePath)
-  if (read.corrupt) {
-    console.error(`  ✗ ${claudeCodePath} is not valid JSON. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-  const projectPath = process.cwd()
-  console.log(`  project entry: ${projectPath}`)
-
-  // Ensure the project entry exists
-  if (!current.projects) current.projects = {}
-  if (!current.projects[projectPath]) current.projects[projectPath] = {}
-
-  const generated = mcpConfig.mcpServers ?? {}
-
-  // Other project entries: refresh the servers they already have and drop
-  // retired names, without adding servers the project did not opt into.
-  // Otherwise a rename lingers in every project not reinstalled from.
-  for (const project of Object.values(current.projects) as any[]) {
-    const servers = project?.mcpServers
-    if (!servers) continue
-    const present: Record<string, unknown> = {}
-    for (const name of Object.keys(servers)) {
-      if (name in generated) present[name] = generated[name]
-    }
-    project.mcpServers = mergeServers(servers, present, retiredFor('claudeCode'))
-  }
-
-  // Set mcpServers under the current project
-  const existing = current.projects[projectPath].mcpServers
-  current.projects[projectPath].mcpServers = mergeServers(existing, generated, retiredFor('claudeCode'))
-
-  // Remote installs (install-server.ts) run from the dotfiles copy,
-  // not a real project. User-scope servers (top-level mcpServers)
-  // apply to every project on that machine.
-  if (process.env.DOTFILES_CLAUDE_CODE_USER_SCOPE === '1') {
-    current.mcpServers = mergeServers(current.mcpServers, generated, retiredFor('claudeCode'))
-  }
-
-  writeJson(claudeCodePath, current)
-  console.log(`  → Restart Claude Code (or reload with Ctrl+R)`)
-  return true
-}
-
-// ── Managed settings (Zed principle applied to Claude Code) ─────
-// The repo template holds versioned keys (e.g. extraKnownMarketplaces).
-// They are merged into the live settings, machine-specific keys like
-// hooks are preserved. Same pattern as context_servers for Zed.
-function installClaudeCodeSettings(): boolean {
-  const { claudeCodeDir } = getTargets()
-  const templateRead = readJsonSafe(fromRepo('./config/claude/settings.json'))
-  if (templateRead.corrupt || templateRead.missing) {
-    console.error('  ✗ ./config/claude/settings.json is missing or invalid. Nothing was written.')
-    return false
-  }
-  const template = templateRead.data
-  const settingsPath = path.join(claudeCodeDir, 'settings.json')
-  const read = readJsonSafe(settingsPath)
-  if (read.corrupt) {
-    console.error(`  ✗ ${settingsPath} is not valid JSON. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-
-  for (const [key, value] of Object.entries(template)) {
-    const existing = (current as Record<string, unknown>)[key]
-    if (
-      existing !== null &&
-      typeof existing === 'object' &&
-      !Array.isArray(existing) &&
-      value !== null &&
-      typeof value === 'object' &&
-      !Array.isArray(value)
-    ) {
-      ;(current as Record<string, unknown>)[key] = { ...(existing as object), ...(value as object) }
-    } else {
-      ;(current as Record<string, unknown>)[key] = value
-    }
-  }
-
-  writeJson(settingsPath, current)
-  return true
-}
-
 function installOpenCode(): boolean {
   const { opencode: opencodePath } = getTargets()
   const mcpRead = readJsonSafe(fromRepo('./mcp/opencode.json'))
@@ -429,129 +270,6 @@ function installOmp(): boolean {
   return true
 }
 
-// ── Installers (Codex CLI, TOML text merge) ───────────────────────
-// Codex stores MCP servers as [mcp_servers.<name>] tables in the TOML
-// file ~/.codex/config.toml alongside unrelated state (hooks, plugins,
-// desktop). A TOML round trip would reformat the whole file, so managed
-// sections are merged as text: existing managed sections are replaced,
-// everything else is preserved byte for byte.
-
-export const CODEX_MANAGED_MARKER = '# Managed by dotfiles (scripts/servers.ts). Managed [mcp_servers.*] entries below are overwritten on install.'
-
-/** Quote a value as a TOML basic string. */
-export function tomlString(value: string): string {
-  return JSON.stringify(value)
-}
-
-export function renderCodexBlock(name: string, server: any): string {
-  const lines = [`[mcp_servers.${name}]`]
-  if (server && typeof server.url === 'string') {
-    lines.push(`url = ${tomlString(server.url)}`)
-    if (typeof server.bearer_token_env_var === 'string' && server.bearer_token_env_var !== '') {
-      lines.push(`bearer_token_env_var = ${tomlString(server.bearer_token_env_var)}`)
-    }
-  } else {
-    lines.push(`command = ${tomlString(server.command ?? '')}`)
-    if (Array.isArray(server.args) && server.args.length > 0) {
-      lines.push(`args = [${server.args.map((a: string) => tomlString(a)).join(', ')}]`)
-    }
-    if (server.env && Object.keys(server.env).length > 0) {
-      lines.push('')
-      lines.push(`[mcp_servers.${name}.env]`)
-      for (const [key, value] of Object.entries(server.env)) {
-        lines.push(`${key} = ${tomlString(value as string)}`)
-      }
-    }
-  }
-  return lines.join('\n')
-}
-
-/** Base server name for an [mcp_servers.<name>] header, or null. */
-export function codexSectionOwner(header: string, managed: Set<string>): string | null {
-  const prefix = 'mcp_servers.'
-  if (!header.startsWith(prefix)) return null
-  const base = header.slice(prefix.length).split('.')[0]
-  return managed.has(base) ? base : null
-}
-
-export function mergeCodexToml(
-  current: string,
-  generated: Record<string, any>,
-  retired: string[] = [],
-): string {
-  const managed = new Set([...Object.keys(generated), ...retired])
-  const kept: string[] = []
-  const lines = current.split('\n')
-  let i = 0
-  const headerRe = /^\s*\[([^\]]+)\]\s*$/
-  while (i < lines.length) {
-    if (lines[i].trim() === CODEX_MANAGED_MARKER) {
-      i += 1
-      continue
-    }
-    const match = lines[i].match(headerRe)
-    if (match && codexSectionOwner(match[1].trim(), managed)) {
-      i += 1
-      while (i < lines.length) {
-        const next = lines[i].match(headerRe)
-        if (!next) {
-          i += 1
-          continue
-        }
-        if (codexSectionOwner(next[1].trim(), managed)) {
-          i += 1
-          continue
-        }
-        break
-      }
-      continue
-    }
-    kept.push(lines[i])
-    i += 1
-  }
-  let text = kept.join('\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trimEnd()
-  const blocks = Object.keys(generated).map(name => renderCodexBlock(name, generated[name]))
-  if (text.length > 0) text += '\n\n'
-  text += `${CODEX_MANAGED_MARKER}\n\n${blocks.join('\n\n')}\n`
-  return text
-}
-
-function installCodex(): boolean {
-  const mcpRead = readJsonSafe(fromRepo('./mcp/codex.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/codex.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const codexPath = path.join(home, '.codex', 'config.toml')
-  let current = ''
-  try {
-    current = fs.readFileSync(codexPath, 'utf-8')
-  } catch {
-    // Fresh machine, the managed block becomes the whole file.
-  }
-  const wanted = mergeCodexToml(current, mcpRead.data.mcp_servers ?? {}, retiredFor('codex'))
-  if (current === wanted) {
-    console.log(`  = ${codexPath} (unchanged)`)
-    return true
-  }
-  fs.mkdirSync(path.dirname(codexPath), { recursive: true })
-  try {
-    if (fs.lstatSync(codexPath).isSymbolicLink()) {
-      fs.unlinkSync(codexPath)
-      console.log(`  ↪ replaced symlink with regular file: ${codexPath}`)
-    } else if (current !== '') {
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-      fs.copyFileSync(codexPath, `${codexPath}.bak-${stamp}`)
-    }
-  } catch {
-    // No existing file, nothing to back up.
-  }
-  fs.writeFileSync(codexPath, wanted)
-  console.log(`  ✓ ${codexPath}`)
-  console.log('  → Restart Codex')
-  return true
-}
-
 // ── Installers (platform instructions) ───────────────────────────
 
 // Copy a text file only when content differs. Identical destinations
@@ -587,11 +305,6 @@ export function installTextFile(src: string, dst: string) {
   console.log(`  ✓ ${dst}`)
 }
 
-function installClaudeInstructions() {
-  const { claudeCodeDir } = getTargets()
-  installTextFile('./scripts/instructions.md', path.join(claudeCodeDir, 'CLAUDE.md'))
-}
-
 function installOpenCodeInstructions() {
   const { opencodeDir } = getTargets()
   installTextFile('./scripts/instructions.md', path.join(opencodeDir, 'AGENTS.md'))
@@ -604,7 +317,7 @@ function installAntigravityInstructions() {
 
 // ── Main ────────────────────────────────────────────────────────
 
-const VALID_TARGETS = ['zed', 'claude', 'claudeCode', 'opencode', 'codex', 'antigravity', 'omp']
+const VALID_TARGETS = ['opencode', 'antigravity', 'omp']
 
 function main() {
   const args = process.argv.slice(2)
@@ -616,7 +329,7 @@ function main() {
   const targets = new Set(args.length > 0 ? args : VALID_TARGETS)
 
   // First ensure configs are built
-  if (!fs.existsSync(fromRepo('./mcp/zed.json'))) {
+  if (!fs.existsSync(fromRepo('./mcp/opencode.json'))) {
     console.error(
       'No built configs found. Run "bun run build" first.',
     )
@@ -630,30 +343,9 @@ function main() {
   }
   let ok = true
 
-  if (targets.has('zed')) {
-    console.log('Zed:')
-    ok = installZed() && ok
-    console.log()
-  }
-  if (targets.has('claude')) {
-    console.log('Claude Desktop:')
-    ok = installClaude() && ok
-    console.log()
-  }
-  if (targets.has('claudeCode')) {
-    console.log('Claude Code:')
-    ok = installClaudeCode() && installClaudeCodeSettings() && ok
-    console.log()
-  }
   if (targets.has('opencode')) {
     console.log('OpenCode:')
     ok = installOpenCode() && ok
-    console.log()
-  }
-
-  if (targets.has('codex')) {
-    console.log('Codex CLI:')
-    ok = installCodex() && ok
     console.log()
   }
 
@@ -670,8 +362,7 @@ function main() {
   }
 
   // ── Platform instructions ─────────────────────────────────────
-  console.log('Platform instructions (~/.claude/CLAUDE.md, ~/.config/opencode/AGENTS.md, ~/.gemini/AGENTS.md):')
-  installClaudeInstructions()
+  console.log('Platform instructions (~/.config/opencode/AGENTS.md, ~/.gemini/AGENTS.md):')
   installOpenCodeInstructions()
   installAntigravityInstructions()
   console.log()

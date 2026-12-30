@@ -12,10 +12,6 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { servers, serversForProfile } from '../servers'
-import { getZedMcpConfig } from './zed'
-import { getClaudeMcpConfig } from './claude'
-import { getClaudeCodeMcpConfig } from './claude-code'
-import { getCodexMcpConfig } from './codex'
 import { getAntigravityMcpConfig } from './antigravity'
 import { getOpenCodeMcpConfig } from './opencode'
 import { getOmpMcpConfig } from './omp'
@@ -30,34 +26,10 @@ export async function main(
   await fs.mkdir(outDir, { recursive: true })
 
   await Promise.all([
-    // ── Zed ──
-    fs.writeFile(
-      path.join(outDir, 'zed.json'),
-      JSON.stringify(getZedMcpConfig(active), null, 2),
-    ),
-
-    // ── Claude Desktop ──
-    fs.writeFile(
-      path.join(outDir, 'claude.json'),
-      JSON.stringify(getClaudeMcpConfig(active), null, 2),
-    ),
-
-    // ── Claude Code CLI ──
-    fs.writeFile(
-      path.join(outDir, 'claude-code.json'),
-      JSON.stringify(getClaudeCodeMcpConfig(active), null, 2),
-    ),
-
     // ── OpenCode ──
     fs.writeFile(
       path.join(outDir, 'opencode.json'),
       JSON.stringify(getOpenCodeMcpConfig(active), null, 2),
-    ),
-
-    // ── Codex CLI ──
-    fs.writeFile(
-      path.join(outDir, 'codex.json'),
-      JSON.stringify(getCodexMcpConfig(active), null, 2),
     ),
 
     // ── Google Antigravity ──
@@ -78,7 +50,7 @@ export async function main(
   const stdioCount = active.filter(s => s.type === 'stdio').length
   const remoteCount = active.filter(s => s.type === 'remote').length
   const excluded = servers.length - active.length
-  console.log(`✓ Generated MCP configs for Zed, Claude, Claude Code, OpenCode, Codex, Antigravity, and omp`)
+  console.log(`✓ Generated MCP configs for OpenCode, Antigravity, and omp`)
   console.log(`  profile ${profileName}: ${stdioCount} stdio servers, ${remoteCount} remote servers${excluded > 0 ? `, ${excluded} excluded` : ''}`)
 }
 

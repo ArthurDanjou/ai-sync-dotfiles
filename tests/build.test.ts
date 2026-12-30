@@ -4,11 +4,7 @@ import fs from 'node:fs'
 import { repoPath, repoRoot } from './helpers'
 
 const expectedKeys: Record<string, string> = {
-  'zed.json': 'context_servers',
-  'claude.json': 'mcpServers',
-  'claude-code.json': 'mcpServers',
   'opencode.json': 'mcp',
-  'codex.json': 'mcp_servers',
   'antigravity.json': 'mcpServers',
   'omp.json': 'mcpServers',
 }

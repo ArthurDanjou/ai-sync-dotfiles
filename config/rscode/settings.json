@@ -1,0 +1,65 @@
+{
+  "workbench.startupEditor": "none",
+  "workbench.preferredLightColorTheme": "Spook Light",
+  "workbench.preferredDarkColorTheme": "Spook Dark",
+  "window.appIcon": "bars",
+  "window.nativeTabs": true,
+  "workbench.sideBar.location": "right",
+  "scm.defaultViewSortKey": "status",
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 200,
+  "editor.fontFamily": "Monaspace Neon",
+  "editor.fontSize": 11,
+  "terminal.integrated.fontFamily": "Monaspace Neon",
+  "terminal.integrated.fontSize": 11,
+  "editor.formatOnSave": true,
+  "editor.semanticHighlighting.enabled": true,
+  "chat.disableAIFeatures": true,
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.cargo.allFeatures": true,
+  "rust-analyzer.procMacro.enable": true,
+  "rust-analyzer.diagnostics.experimental.enable": true,
+  "ltex.language": "auto",
+  "basedpyright.analysis.diagnosticMode": "workspace",
+  "basedpyright.analysis.inlayHints.callArgumentNames": false,
+  "eslint.codeActionsOnSave.rules": ["import/order"],
+  "tailwindCSS.experimental.classRegex": ["class=\"([^\"]*)\""],
+  "typescript.inlayHints.parameterNames.enabled": "all",
+  "typescript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": false,
+  "typescript.inlayHints.parameterTypes.enabled": true,
+  "typescript.inlayHints.variableTypes.enabled": true,
+  "typescript.inlayHints.variableTypes.suppressWhenTypeMatchesName": true,
+  "typescript.inlayHints.propertyDeclarationTypes.enabled": true,
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+  "typescript.inlayHints.enumMemberValues.enabled": true,
+  "javascript.inlayHints.parameterNames.enabled": "all",
+  "javascript.inlayHints.parameterNames.suppressWhenArgumentMatchesName": false,
+  "javascript.inlayHints.parameterTypes.enabled": true,
+  "javascript.inlayHints.variableTypes.enabled": true,
+  "javascript.inlayHints.variableTypes.suppressWhenTypeMatchesName": true,
+  "javascript.inlayHints.propertyDeclarationTypes.enabled": true,
+  "javascript.inlayHints.functionLikeReturnTypes.enabled": true,
+  "javascript.inlayHints.enumMemberValues.enabled": true,
+  "[javascript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
+  },
+  "[latex]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "window.density.layout": "compact",
+  "workbench.productIconTheme": "icons-carbon",
+  "workbench.activityBar.compact": true,
+  "workbench.colorTheme": "Home Assistant Light",
+  "window.autoDetectColorScheme": true,
+  "workbench.iconTheme": "vscode-modern-icons"
+}

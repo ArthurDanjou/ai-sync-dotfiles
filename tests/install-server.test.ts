@@ -9,7 +9,7 @@ import {
 } from '../scripts/setup/install-server'
 
 describe('parseServerArgs', () => {
-  test('defaults to opencode, claudeCode and codex', () => {
+  test('defaults to opencode', () => {
     expect(parseServerArgs(['user@host'])).toEqual({
       dest: 'user@host',
       targets: [...DEFAULT_REMOTE_TARGETS],
@@ -17,9 +17,9 @@ describe('parseServerArgs', () => {
   })
 
   test('explicit targets are used as given', () => {
-    expect(parseServerArgs(['my-alias', 'zed', 'opencode'])).toEqual({
+    expect(parseServerArgs(['my-alias', 'opencode', 'omp'])).toEqual({
       dest: 'my-alias',
-      targets: ['zed', 'opencode'],
+      targets: ['opencode', 'omp'],
     })
   })
 
@@ -32,9 +32,12 @@ describe('parseServerArgs', () => {
     expect(() => parseServerArgs(['-v'])).toThrow()
   })
 
-  test('unknown and Mac-only targets are rejected', () => {
+  test('unknown and retired targets are rejected', () => {
     expect(() => parseServerArgs(['user@host', 'nope'])).toThrow('Unknown target')
+    expect(() => parseServerArgs(['user@host', 'zed'])).toThrow('Unknown target')
     expect(() => parseServerArgs(['user@host', 'claude'])).toThrow('Unknown target')
+    expect(() => parseServerArgs(['user@host', 'claudeCode'])).toThrow('Unknown target')
+    expect(() => parseServerArgs(['user@host', 'codex'])).toThrow('Unknown target')
   })
 })
 
@@ -64,11 +67,10 @@ describe('tarCreateArgs', () => {
 })
 
 describe('buildRemoteCommand', () => {
-  test('points at the remote checkout with user scope for Claude Code', () => {
-    const cmd = buildRemoteCommand(['opencode', 'claudeCode'])
+  test('points at the remote checkout', () => {
+    const cmd = buildRemoteCommand(['opencode', 'antigravity'])
     expect(cmd).toContain(`cd ~/${REMOTE_DIR}`)
-    expect(cmd).toContain('bun scripts/setup/install.ts opencode claudeCode')
-    expect(cmd).toContain('DOTFILES_CLAUDE_CODE_USER_SCOPE=1')
+    expect(cmd).toContain('bun scripts/setup/install.ts opencode antigravity')
     expect(cmd).toContain('.bun/bin')
   })
 })
