@@ -22,7 +22,7 @@ dotfiles/
 ├── config/                 ← Symlinked to ~/.config via `bun run setup`, except:
 │   │   Managed configs (copy-if-missing + MCP merge, never symlinked):
 │   │   opencode/opencode.jsonc
-│   ├── starship/starship.toml
+│   ├── starship/starship.toml  ← Catppuccin Powerline prompt (synced with Tern's prompt_style)
 │   ├── rscode/argv.json        ← Enables the resolvers proposed API for Open Remote - SSH
 │   ├── rscode/settings.json    ← Symlinked to ~/.rscode/User/settings.json
 │   ├── rscode/keybindings.json ← Symlinked to ~/.rscode/User/keybindings.json
