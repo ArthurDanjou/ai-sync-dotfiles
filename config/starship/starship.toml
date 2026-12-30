@@ -1,117 +1,169 @@
-add_newline = true
-command_timeout = 1000
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Tern prompt clone (prompt_style catppuccin, shape fade, rounded frame,
+# lambda char, git counts, repo dir) for zsh outside Tern.
+# Adapted from `starship preset catppuccin-powerline`.
 
 format = """
+[](red)\
+$os\
+[](bg:peach fg:red)\
 $directory\
+[](bg:yellow fg:peach)\
 $git_branch\
-$git_commit\
-$git_state\
 $git_status\
-$git_metrics\
-$python\
+[](fg:yellow bg:green)\
+$rust\
+$nodejs\
 $bun\
-$rlang\
-$quarto\
+$python\
+[](fg:green bg:sapphire)\
 $docker_context\
-$jobs\
-$username\
-$container\
-$sudo\
-$hostname\
-$memory_usage\
+[](fg:sapphire bg:lavender)\
+$time\
 $battery\
+$jobs\
+[](fg:lavender bg:mauve)\
 $cmd_duration\
+[ ](fg:mauve)
 $line_break\
 $character"""
 
-[character]
-success_symbol = "[➜](bold green)"
-error_symbol = "[✗](bold red)"
+palette = 'catppuccin_mocha'
+
+add_newline = true
+
+[os]
+disabled = false
+style = "bg:red fg:crust"
+
+[os.symbols]
+Windows = " "
+Ubuntu = "󰕈 "
+SUSE = " "
+Raspbian = "󰐿 "
+Mint = "󰣭 "
+Macos = "󰀵 "
+Manjaro = " "
+Linux = "󰌽 "
+Gentoo = "󰣨 "
+Fedora = "󰣛 "
+Alpine = " "
+Amazon = " "
+Android = " "
+AOSC = " "
+Arch = "󰣇 "
+Artix = "󰣇 "
+CachyOS = " "
+CentOS = " "
+Debian = "󰣚 "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Void = " "
 
 [directory]
-truncation_length = 3
-truncate_to_repo = true
-style = "bold blue"
-read_only = " 🔒"
+style = "bg:peach fg:crust"
+format = "[ $path ]($style)"
+truncation_length = 4
+truncation_symbol = "…/"
 
 [git_branch]
-symbol = "🌱 "
-style = "bold purple"
+symbol = ""
+style = "bg:yellow"
+format = '[[ $symbol $branch ](fg:crust bg:yellow)]($style)'
 
 [git_status]
-disabled = false
-style = "red"
+style = "bg:yellow"
+format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
 
-[git_metrics]
-disabled = false
-added_style = "bold green"
-deleted_style = "bold red"
-format = '[+$added]($added_style)/[-$deleted]($deleted_style) '
-
-[jobs]
-symbol = "⚙️"
-style = "bold yellow"
-
-[python]
-symbol = "🐍 "
-style = "yellow"
-format = '[$symbol$version(\($virtualenv\))]($style) '
-python_binary = ["./.venv/bin/python", "python", "python3"]
-
-[username]
-style_user = "white bold"
-style_root = "black bold red"
-format = "[$user]($style)@"
-show_always = false
-
-[docker_context]
-symbol = "🐋 "
-style = "blue"
-only_with_files = true
-
-[cmd_duration]
-min_time = 2000
-format = "took [$duration]($style) "
-style = "yellow"
-
-[rlang]
-symbol = "📐 "
-style = "blue"
-
-[quarto]
-symbol = "📝 "
-style = "blue"
-
-[bun]
-symbol = "🍞 "
-style = "bold yellow"
-format = "via [$symbol$version]($style) "
-
-[memory_usage]
-disabled = false
-threshold = 75
-symbol = "🧠 "
-style = "bold red"
-format = "[$symbol${ram_pct}]($style) "
-
-[sudo]
-disabled = false
-symbol = "🧙 "
-style = "bold red"
-
-[hostname]
-ssh_only = true
-format = "[$hostname]($style) "
-style = "bold dimmed white"
-
-[container]
-format = '[$symbol \[$name\]]($style) '
-symbol = "📦"
-
-[battery]
-display = [{ threshold = 30, style = "bold red" }]
-charging_symbol = "⚡ "
-discharging_symbol = "🔋 "
+[rust]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [nodejs]
-disabled = true
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[bun]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[python]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:crust bg:green)]($style)'
+
+[docker_context]
+symbol = ""
+style = "bg:sapphire"
+format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:lavender"
+format = '[[  $time ](fg:crust bg:lavender)]($style)'
+
+[battery]
+disabled = false
+format = '[[ $symbol$percentage ](fg:crust bg:lavender)]'
+full_symbol = "󰁹 "
+charging_symbol = "󰂄 "
+discharging_symbol = "󰁾 "
+unknown_symbol = "󰂑 "
+empty_symbol = "󰂎 "
+
+[jobs]
+style = "bg:lavender"
+format = '[[  $number ](fg:crust bg:lavender)]($style)'
+
+[cmd_duration]
+disabled = false
+min_time = 500
+show_milliseconds = false
+style = "bg:mauve"
+format = '[[  $duration ](fg:crust bg:mauve)]($style)'
+show_notifications = false
+
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = '[λ](bold fg:green)'
+error_symbol = '[λ](bold fg:red)'
+vimcmd_symbol = '[λ](bold fg:green)'
+vimcmd_replace_one_symbol = '[λ](bold fg:lavender)'
+vimcmd_replace_symbol = '[λ](bold fg:lavender)'
+vimcmd_visual_symbol = '[λ](bold fg:yellow)'
+
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"

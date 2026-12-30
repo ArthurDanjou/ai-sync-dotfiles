@@ -41,7 +41,6 @@ export function links(): Link[] {
     { src: src('home/.gitignore_global'), dst: dst('.gitignore_global') },
     { src: src('Brewfile'), dst: dst('Brewfile') },
     { src: src('config/starship/starship.toml'), dst: dst('.config/starship.toml') },
-    { src: src('config/rex/init.lua'), dst: dst('.config/rex/init.lua') },
     { src: src('config/rscode/argv.json'), dst: dst('.rscode/argv.json') },
     { src: src('config/rscode/settings.json'), dst: dst('.rscode/User/settings.json') },
     { src: src('config/rscode/keybindings.json'), dst: dst('.rscode/User/keybindings.json') },

@@ -22,9 +22,7 @@ dotfiles/
 ├── config/                 ← Symlinked to ~/.config via `bun run setup`, except:
 │   │   Managed configs (copy-if-missing + MCP merge, never symlinked):
 │   │   opencode/opencode.jsonc
-│   ├── starship/starship.toml
-│   ├── rex/init.lua        ← Symlinked to ~/.config/rex/init.lua
-│   ├── rex/themes/         ← Ghostty-format palettes, import in Rex Settings > Themes
+│   ├── starship/starship.toml  ← Catppuccin Powerline prompt (synced with Tern's prompt_style)
 │   ├── rscode/argv.json        ← Enables the resolvers proposed API for Open Remote - SSH
 │   ├── rscode/settings.json    ← Symlinked to ~/.rscode/User/settings.json
 │   ├── rscode/keybindings.json ← Symlinked to ~/.rscode/User/keybindings.json
@@ -34,7 +32,7 @@ dotfiles/
 │   ├── opencode/tui.json
 │   ├── opencode/AGENTS.md  ← Versioned copy of scripts/instructions.md
 │   ├── opencode/agents/
-├── skills/                 ← Source of truth: 42 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
+├── skills/                 ← Source of truth: 41 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
 ├── scripts/
 │   ├── servers.ts          ← Source of truth: all MCP servers defined here (edit me)
 │   ├── instructions.md     ← Source of truth for AGENTS.md instructions (edit me)
@@ -85,8 +83,6 @@ bun run clean --force  # delete them
 ```
 
 Backups older than 3 days are deleted automatically at the start of every `setup` and `install` run (`scripts/setup/backups.ts`). `bun run clean --force` deletes the remaining recent ones on demand.
-
-Rex reads `~/.config/rex/init.lua`, which `bun run setup` symlinks to the repo. Rex does not read theme files from disk, so import `config/rex/themes/artlab-dark` and `artlab-light` once through Settings > Themes > Import Theme, then reload bindings with `rex config reload`.
 
 RSCode reads `~/.rscode/User/settings.json`, `keybindings.json` and `tasks.json`, which `bun run setup` symlinks to `config/rscode/`. `~/.rscode/argv.json` enables the `resolvers` proposed API required by `jeanp413.open-remote-ssh`; restart RSCode after changing it. The ArtLab theme is installed through the `arthurdanjou.theme-artlab` extension (already present locally); the language-server settings expect the rust-analyzer, ESLint, Tailwind CSS IntelliSense, LTeX, Prettier, ty, Ruff and basedpyright extensions where used.
 
