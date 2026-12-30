@@ -13,11 +13,7 @@ afterAll(() => {
 
 // Section that carries the server keys in each generated config.
 const SECTIONS: Array<[file: string, section: string]> = [
-  ['zed.json', 'context_servers'],
-  ['claude.json', 'mcpServers'],
-  ['claude-code.json', 'mcpServers'],
   ['opencode.json', 'mcp'],
-  ['codex.json', 'mcp_servers'],
   ['antigravity.json', 'mcpServers'],
   ['omp.json', 'mcpServers'],
 ]
@@ -41,10 +37,7 @@ describe('profile builds (end to end)', () => {
         expect(keys, `${local} leaked into ${entry[0]}`).not.toContain(local)
       }
       expect(keys, `universal servers missing from ${entry[0]}`).toContain('artmeal')
-      // Zed only emits stdio servers, remote ones never appear there.
-      if (entry[0] !== 'zed.json') {
-        expect(keys, `remote servers missing from ${entry[0]}`).toContain('context7')
-      }
+      expect(keys, `remote servers missing from ${entry[0]}`).toContain('context7')
     }
   })
 

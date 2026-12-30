@@ -16,18 +16,10 @@ export function serversForPlatform(
 }
 
 /**
- * Filter servers that are appropriate for a given platform.
- * Returns all stdio servers (Zed only supports stdio).
- */
-export function getStdioServers(servers: McpServerDefinition[]) {
-  return servers.filter(s => s.type === 'stdio')
-}
-
-/**
  * Separate a command + args array into the standard { command, args } shape
- * that Zed and Claude Desktop expect.
+ * that Antigravity and omp expect.
  *
- * OpenCode uses a flat array for the command, but Zed/Claude want:
+ * OpenCode uses a flat array for the command, while Antigravity/omp want:
  *   { "command": "bunx", "args": ["-y", "pkg"] }
  */
 export function splitCommand(input: McpServerDefinition): {

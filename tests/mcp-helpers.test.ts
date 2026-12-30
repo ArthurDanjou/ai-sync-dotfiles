@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { filterEnv, getStdioServers, splitCommand } from '../scripts/mcp/helper'
+import { filterEnv, splitCommand } from '../scripts/mcp/helper'
 import type { McpServerDefinition } from '../scripts/servers'
 
 const stdio: McpServerDefinition = {
@@ -9,13 +9,6 @@ const stdio: McpServerDefinition = {
   args: ['-y', 'demo-pkg'],
   env: { TOKEN: 'abc' },
 }
-
-describe('getStdioServers', () => {
-  test('keeps stdio servers and drops remote ones', () => {
-    const remote: McpServerDefinition = { name: 'r', type: 'remote', url: 'https://x' }
-    expect(getStdioServers([stdio, remote])).toEqual([stdio])
-  })
-})
 
 describe('splitCommand', () => {
   test('splits command and args', () => {

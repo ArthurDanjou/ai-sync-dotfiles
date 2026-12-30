@@ -1,5 +1,6 @@
 tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap", trusted: true
+tap "ardia-browser/tap", trusted: true
 tap "can1357/tap", trusted: true
 tap "encoredev/tap", trusted: true
 tap "libsql/sqld", trusted: true
@@ -133,34 +134,42 @@ brew "oven-sh/bun/bun", trusted: true
 brew "peterldowns/tap/localias"
 # Desktop password and login vault
 cask "bitwarden"
-# OpenAI's official ChatGPT desktop app
-cask "chatgpt"
-# Anthropic's official Claude AI desktop app
-cask "claude"
-# Terminal-based AI coding assistant
-cask "claude-code@latest"
-# OpenAI's coding agent that runs in your terminal
-cask "codex"
+# Screen recording software
+cask "cap"
 # Voice and text chat software
 cask "discord"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-monaspice-nerd-font"
 # Local voice dictation
 cask "anomalyco/tap/hex", trusted: true
+# Web browser with Arc's sidebar and Dia's polish
+cask "ardia-browser/tap/ardia", trusted: true
+# Companion app for Home Assistant home automation software
+cask "home-assistant"
 # Full TeX Live distribution without GUI applications
 cask "mactex-no-gui"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Replacement for Docker Desktop
 cask "orbstack"
-# Minimal GUI for AI code agents
-cask "t3-code"
+# VPN client focusing on security
+cask "protonvpn"
+# Code editor
+cask "rscode"
+# Instant messaging application focusing on security
+cask "signal"
+# Native database client for many database types
+cask "tablepro"
+# Mesh VPN based on WireGuard
+cask "tailscale-app"
 # Menu bar manager
 cask "thaw"
 # Menu bar toolkit with keep-awake, system monitor and volume mixer
 cask "vorssaint"
 # Native desktop client for WhatsApp
 cask "whatsapp"
+# Collect, organise, cite, and share research sources
+cask "zotero"
 cargo "mdbook"
 cargo "rustlings"
 cargo "setrixtui"

@@ -27,13 +27,8 @@ export const RETENTION_DAYS = 3
 const scanRoots = [
   home,
   path.join(home, '.config'),
-  path.join(home, '.claude'),
-  path.join(home, '.codex'),
   path.join(home, '.gemini'),
   path.join(home, '.agents'),
-  path.join(home, 'Library', 'Application Support', 'Claude'),
-  // Legacy folder from older installs, kept so its backups get purged.
-  path.join(home, 'Library', 'Application Support', 'Claude Desktop'),
   path.join(repo, '.git', 'hooks'),
 ]
 

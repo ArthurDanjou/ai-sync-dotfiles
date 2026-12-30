@@ -39,11 +39,7 @@ export const MUST_BE_IGNORED = [
   '.env',
   '.env.local',
   'mcp/',
-  'mcp/zed.json',
-  'mcp/claude.json',
-  'mcp/claude-code.json',
   'mcp/opencode.json',
-  'mcp/codex.json',
   'mcp/antigravity.json',
   'mcp/omp.json',
 ]

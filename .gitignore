@@ -13,7 +13,6 @@ home/.ssh/private
 
 # skills CLI working files (source of truth is skills/)
 .agents/
-.claude/
 skills-lock.json
 
 # Local backups created by install scripts

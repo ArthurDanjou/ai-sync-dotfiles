@@ -10,11 +10,7 @@
  */
 
 export type McpPlatform =
-  | 'zed'
-  | 'claude'
-  | 'claudeCode'
   | 'opencode'
-  | 'codex'
   | 'antigravity'
   | 'omp'
 
@@ -40,16 +36,10 @@ export interface McpServerDefinition {
   url?: string
   /**
    * For remote: HTTP headers baked into configs that support them
-   * (OpenCode, Claude Code). Dropped when every value is empty.
+   * (OpenCode, Antigravity, omp). Dropped when every value is empty.
    * For stdio: not used.
    */
   headers?: Record<string, string>
-  /**
-   * For remote: runtime env var holding a bearer token (Codex only,
-   * emitted as `bearer_token_env_var`). The variable must exist in the
-   * process environment when Codex runs. Other platforms ignore it.
-   */
-  bearerTokenEnv?: string
   /**
    * Environment variables injected when launching the server.
    * Values are fallbacks; set the corresponding env var at runtime to override.
@@ -200,7 +190,12 @@ export const servers: McpServerDefinition[] = [
   {
     name: 'arthome',
     type: 'remote',
-    url: process.env.ARTHOME_MCP_URL ?? '',
+    url: process.env.HOME_ASSISTANT_MCP_URL ?? '',
+    headers: {
+      Authorization: process.env.HOME_ASSISTANT_TOKEN
+        ? `Bearer ${process.env.HOME_ASSISTANT_TOKEN}`
+        : '',
+    },
     enabled: true,
   },
   {
@@ -212,7 +207,7 @@ export const servers: McpServerDefinition[] = [
         ? `Bearer ${process.env.ARTMEDIA_MCP_TOKEN}`
         : '',
     },
-    bearerTokenEnv: 'ARTMEDIA_MCP_TOKEN',
+
     enabled: true,
   },
   {
@@ -241,6 +236,7 @@ export const retiredServers: string[] = [
   'fetch', // native read for URLs and web_search in omp
   'time', // shell date
   'github', // native github tool (gh wrapper) in omp
+  'home-assistant', // renamed arthome (HA native MCP server + Spook)
 ]
 
 /**
