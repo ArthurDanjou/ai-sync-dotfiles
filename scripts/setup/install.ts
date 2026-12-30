@@ -20,7 +20,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
+import { fileURLToPath } from 'node:url'
+import { isMain } from '../lib/is-main'
 import { excludedServersForPlatform, retiredServers, type McpPlatform } from '../servers'
 import { purgeOldBackups, RETENTION_DAYS } from './backups'
 
@@ -137,44 +139,39 @@ export function readJsonSafe(filePath: string): ReadResult {
   }
 }
 
-/** Order-insensitive deep equality for parsed JSON values. */
-export function deepEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((v, i) => deepEqual(v, (b as unknown[])[i]))
+/**
+ * Back up an existing regular file, or drop a symlink, then run write().
+ */
+export function replaceWithBackup(dst: string, write: () => void) {
+  fs.mkdirSync(path.dirname(dst), { recursive: true })
+  try {
+    if (fs.lstatSync(dst).isSymbolicLink()) {
+      fs.unlinkSync(dst)
+      console.log(`  ↪ replaced symlink: ${dst}`)
+    } else {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+      fs.copyFileSync(dst, `${dst}.bak-${stamp}`)
+    }
+  } catch {
+    // No existing file, nothing to back up.
   }
-  const ao = a as Record<string, unknown>
-  const bo = b as Record<string, unknown>
-  const keys = new Set([...Object.keys(ao), ...Object.keys(bo)])
-  return [...keys].every(k => deepEqual(ao[k], bo[k]))
+  write()
 }
 
 export function writeJson(filePath: string, data: any) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true })
   try {
     const existing = JSON.parse(stripJsonc(fs.readFileSync(filePath, 'utf-8')))
-    if (deepEqual(existing, data)) {
+    if (isDeepStrictEqual(existing, data)) {
       console.log(`  = ${filePath} (unchanged)`)
       return
     }
   } catch {
     // Unreadable or missing, continue to write below.
   }
-  try {
-    if (fs.lstatSync(filePath).isSymbolicLink()) {
-      fs.unlinkSync(filePath)
-      console.log(`  ↪ replaced symlink with regular file: ${filePath}`)
-    } else {
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-      fs.copyFileSync(filePath, `${filePath}.bak-${stamp}`)
-    }
-  } catch {
-    // No existing file, nothing to back up.
-  }
   // Write back as .jsonc (keep the extension)
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n')
+  replaceWithBackup(filePath, () => {
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n')
+  })
   console.log(`  ✓ ${filePath}`)
 }
 
@@ -190,129 +187,60 @@ export function mergeServers(current: any, generated: any, retired: string[] = [
 
 // ── Installers (MCP configs) ────────────────────────────────────
 
-function installOpenCode(): boolean {
-  const { opencode: opencodePath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/opencode.json'))
+interface InstallTarget {
+  label: string
+  platform: McpPlatform
+  mcpFile: string
+  config: string
+  key: 'mcp' | 'mcpServers'
+  restart: string
+  seedFrom?: string
+}
+
+function installMcp(t: InstallTarget): boolean {
+  const mcpRead = readJsonSafe(fromRepo(t.mcpFile))
   if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/opencode.json is missing or invalid. Run "bun run build" first.')
+    console.error(`  ✗ ./${t.mcpFile} is missing or invalid. Run "bun run build" first.`)
     return false
   }
-  const mcpConfig = mcpRead.data
-
-  // OpenCode config is JSONC (may have comments). We read/write as plain JSON
-  // to avoid stripping comments. For full JSONC preservation, manually merge.
-  const read = readJsonSafe(opencodePath)
+  const read = readJsonSafe(t.config)
   if (read.corrupt) {
-    console.error(`  ✗ ${opencodePath} is not valid JSONC. Fix it manually, nothing was written.`)
+    console.error(`  ✗ ${t.config} is not valid JSONC. Fix it manually, nothing was written.`)
     return false
   }
   // Fresh machine: seed base settings from the repo template.
-  let current: Record<string, unknown>
-  if (read.missing) {
-    const seed = readJsonSafe(fromRepo('./config/opencode/opencode.jsonc'))
+  let current = read.data
+  if (read.missing && t.seedFrom) {
+    const seed = readJsonSafe(fromRepo(t.seedFrom))
     current = !seed.missing && !seed.corrupt ? structuredClone(seed.data) : {}
-  } else {
-    current = read.data
   }
-
-  // Merge the mcp section, preserving local custom servers
-  current.mcp = mergeServers(current.mcp, mcpConfig.mcp ?? {}, retiredFor('opencode'))
-
-  writeJson(opencodePath, current)
-  console.log('  → Restart OpenCode')
-  return true
-}
-
-function installAntigravity(): boolean {
-  const { antigravity: antigravityPath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/antigravity.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/antigravity.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-  const read = readJsonSafe(antigravityPath)
-
-  if (read.corrupt) {
-    console.error(`  ✗ ${antigravityPath} is not valid JSON. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-
-  // Merge mcpServers, preserving local custom servers
-  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('antigravity'))
-
-  writeJson(antigravityPath, current)
-  console.log('  → Restart Antigravity (or reload MCP servers)')
-  return true
-}
-
-function installOmp(): boolean {
-  const { omp: ompPath } = getTargets()
-  const mcpRead = readJsonSafe(fromRepo('./mcp/omp.json'))
-  if (mcpRead.missing || mcpRead.corrupt) {
-    console.error('  ✗ ./mcp/omp.json is missing or invalid. Run "bun run build" first.')
-    return false
-  }
-  const mcpConfig = mcpRead.data
-  const read = readJsonSafe(ompPath)
-
-  if (read.corrupt) {
-    console.error(`  ✗ ${ompPath} is not valid JSON. Fix it manually, nothing was written.`)
-    return false
-  }
-  const current = read.data
-
-  current.mcpServers = mergeServers(current.mcpServers, mcpConfig.mcpServers ?? {}, retiredFor('omp'))
-
-  writeJson(ompPath, current)
-  console.log('  → Restart omp (or run "/mcp reload")')
+  current[t.key] = mergeServers(current[t.key], mcpRead.data[t.key] ?? {}, retiredFor(t.platform))
+  writeJson(t.config, current)
+  console.log(t.restart)
   return true
 }
 
 // ── Installers (platform instructions) ───────────────────────────
 
-// Copy a text file only when content differs. Identical destinations
-// (including symlinks into this repo) are left untouched, symlinks are
-// replaced by regular files, regular files are backed up first.
-export function installTextFile(src: string, dst: string) {
-  if (!fs.existsSync(src)) {
-    console.log(`  ⚠ ${src} not found`)
-    return
-  }
-  fs.mkdirSync(path.dirname(dst), { recursive: true })
-  const wanted = fs.readFileSync(src, 'utf-8')
-  try {
-    if (fs.readFileSync(dst, 'utf-8') === wanted) {
-      console.log(`  = ${dst} (unchanged)`)
-      return
+// AGENTS.md is a symlink to the single source, scripts/instructions.md.
+function installInstructions() {
+  const src = fromRepo('scripts/instructions.md')
+  const { opencodeDir, antigravityDir } = getTargets()
+  for (const dst of [
+    path.join(opencodeDir, 'AGENTS.md'),
+    path.join(antigravityDir, 'AGENTS.md'),
+  ]) {
+    try {
+      if (fs.readlinkSync(dst) === src) {
+        console.log(`  = ${dst} (unchanged)`)
+        continue
+      }
+    } catch {
+      // Missing or not a symlink, replace below.
     }
-  } catch {
-    // Destination does not exist yet, continue to copy.
+    replaceWithBackup(dst, () => fs.symlinkSync(src, dst))
+    console.log(`  ✓ ${dst}`)
   }
-  try {
-    if (fs.lstatSync(dst).isSymbolicLink()) {
-      fs.unlinkSync(dst)
-      console.log(`  ↪ replaced symlink with regular file: ${dst}`)
-    } else {
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-      fs.copyFileSync(dst, `${dst}.bak-${stamp}`)
-    }
-  } catch {
-    // No existing file, nothing to back up.
-  }
-  fs.copyFileSync(src, dst)
-  console.log(`  ✓ ${dst}`)
-}
-
-function installOpenCodeInstructions() {
-  const { opencodeDir } = getTargets()
-  installTextFile('./scripts/instructions.md', path.join(opencodeDir, 'AGENTS.md'))
-}
-
-function installAntigravityInstructions() {
-  const { antigravityDir } = getTargets()
-  installTextFile('./scripts/instructions.md', path.join(antigravityDir, 'AGENTS.md'))
 }
 
 // ── Main ────────────────────────────────────────────────────────
@@ -342,29 +270,44 @@ function main() {
     console.log(`Removed ${purged.length} backup(s) older than ${RETENTION_DAYS} days.\n`)
   }
   let ok = true
-
-  if (targets.has('opencode')) {
-    console.log('OpenCode:')
-    ok = installOpenCode() && ok
-    console.log()
+  const t = getTargets()
+  const specs: Record<string, InstallTarget> = {
+    opencode: {
+      label: 'OpenCode',
+      platform: 'opencode',
+      mcpFile: 'mcp/opencode.json',
+      config: t.opencode,
+      key: 'mcp',
+      restart: '  → Restart OpenCode',
+      seedFrom: 'config/opencode/opencode.jsonc',
+    },
+    antigravity: {
+      label: 'Google Antigravity',
+      platform: 'antigravity',
+      mcpFile: 'mcp/antigravity.json',
+      config: t.antigravity,
+      key: 'mcpServers',
+      restart: '  → Restart Antigravity (or reload MCP servers)',
+    },
+    omp: {
+      label: 'Oh My Pi (omp)',
+      platform: 'omp',
+      mcpFile: 'mcp/omp.json',
+      config: t.omp,
+      key: 'mcpServers',
+      restart: '  → Restart omp (or run "/mcp reload")',
+    },
   }
-
-  if (targets.has('antigravity')) {
-    console.log('Google Antigravity:')
-    ok = installAntigravity() && ok
-    console.log()
-  }
-
-  if (targets.has('omp')) {
-    console.log('Oh My Pi (omp):')
-    ok = installOmp() && ok
+  for (const target of VALID_TARGETS) {
+    if (!targets.has(target)) continue
+    console.log(`${specs[target].label}:`)
+    ok = installMcp(specs[target]) && ok
     console.log()
   }
 
   // ── Platform instructions ─────────────────────────────────────
   console.log('Platform instructions (~/.config/opencode/AGENTS.md, ~/.gemini/AGENTS.md):')
-  installOpenCodeInstructions()
-  installAntigravityInstructions()
+  installInstructions()
   console.log()
 
   if (!ok) {
@@ -375,16 +318,5 @@ function main() {
 }
 
 // Import-safe entrypoint: importing this module from tests must not
-// install anything. tsx and bun both expose the entry script as
-// process.argv[1], so compare it against this file.
-function isMain(): boolean {
-  const entry = process.argv[1]
-  if (!entry) return false
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) main()
+// install anything.
+if (isMain(import.meta.url)) main()

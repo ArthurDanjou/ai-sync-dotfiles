@@ -4,7 +4,6 @@ import path from 'node:path'
 import process from 'node:process'
 import {
   getTargets,
-  installTextFile,
   readJsonSafe,
   writeJson,
 } from '../scripts/setup/install'
@@ -15,7 +14,7 @@ afterEach(() => {
   for (const root of temps.splice(0)) fs.rmSync(root, { recursive: true, force: true })
 })
 
-// writeJson and installTextFile chat on stdout, keep the output clean.
+// writeJson chats on stdout, keep the output clean.
 const originalLog = console.log
 beforeEach(() => {
   console.log = () => {}
@@ -95,23 +94,3 @@ describe('writeJson', () => {
   })
 })
 
-describe('installTextFile', () => {
-  test('copies changed files, skips identical ones, warns on missing sources', () => {
-    const dir = makeTempDir('textfile')
-    temps.push(dir)
-    const src = path.join(dir, 'src.md')
-    const dst = path.join(dir, 'dst.md')
-    fs.writeFileSync(src, 'v2')
-    fs.writeFileSync(dst, 'v1')
-
-    installTextFile(src, dst)
-    expect(fs.readFileSync(dst, 'utf-8')).toBe('v2')
-    expect(fs.readdirSync(dir).some(f => f.startsWith('dst.md.bak-'))).toBe(true)
-
-    installTextFile(src, dst)
-    expect(fs.readdirSync(dir).filter(f => f.startsWith('dst.md.bak-'))).toHaveLength(1)
-
-    installTextFile(path.join(dir, 'absent.md'), path.join(dir, 'new.md'))
-    expect(fs.existsSync(path.join(dir, 'new.md'))).toBe(false)
-  })
-})
