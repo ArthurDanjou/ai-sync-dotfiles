@@ -24,15 +24,13 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' menu select
 
-# source "$HOME/.elan/env"
-
 command -v starship >/dev/null && eval "$(starship init zsh)"
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 command -v fzf >/dev/null && eval "$(fzf --zsh)"
 command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"
 command -v uvx >/dev/null && eval "$(uvx --generate-shell-completion zsh)"
 command -v gh >/dev/null && eval "$(gh completion -s zsh)"
-command -v tailscale >/dev/null && eval "$(tailscale completion zsh)"
+[ -x "/Applications/Tailscale.app/Contents/MacOS/Tailscale" ] && eval "$("/Applications/Tailscale.app/Contents/MacOS/Tailscale" completion zsh)"
 command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
 
 alias cd="z"
@@ -50,12 +48,9 @@ alias lt="eza --icons=auto --group-directories-first --tree --level=2 --git-igno
 alias cat="bat"
 alias tree="yazi"
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-alias grep="rg"
-alias -s {json,yaml,toml,xml,md,txt}=code
+alias -s {json,yaml,toml,xml,md,txt}=rscode
 alias -s py=python
 alias jupyter="uvx jupyterlab"
-
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
@@ -73,7 +68,4 @@ fi
 
 export PATH="$HOME/.cargo/bin:$PATH"
 command -v ty >/dev/null && eval "$(ty generate-shell-completion zsh)"
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
