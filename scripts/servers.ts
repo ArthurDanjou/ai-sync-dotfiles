@@ -70,16 +70,6 @@ export const servers: McpServerDefinition[] = [
   // ───── stdio servers ─────
 
   {
-    name: 'firecrawl',
-    type: 'stdio',
-    command: 'bunx',
-    args: ['-y', 'firecrawl-mcp'],
-    env: {
-      FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY ?? '',
-    },
-    enabled: false,
-  },
-  {
     name: 'arxiv',
     type: 'stdio',
     command: 'bunx',
@@ -210,12 +200,6 @@ export const servers: McpServerDefinition[] = [
 
     enabled: true,
   },
-  {
-    name: 'cloudflare-docs',
-    type: 'remote',
-    url: 'https://docs.mcp.cloudflare.com/mcp',
-    enabled: false,
-  },
 ]
 
 /**
@@ -237,6 +221,8 @@ export const retiredServers: string[] = [
   'time', // shell date
   'github', // native github tool (gh wrapper) in omp
   'home-assistant', // renamed arthome (HA native MCP server + Spook)
+  'firecrawl', // dropped, unused
+  'cloudflare-docs', // dropped, covered by Cloudflare skills and context7
 ]
 
 /**

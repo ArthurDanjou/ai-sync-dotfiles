@@ -61,5 +61,8 @@
   "workbench.activityBar.compact": true,
   "workbench.colorTheme": "Home Assistant Light",
   "window.autoDetectColorScheme": true,
-  "workbench.iconTheme": "vscode-modern-icons"
+  "workbench.iconTheme": "vscode-modern-icons",
+  "projectManager.git.baseFolders": [
+    "~/Workspace"
+  ]
 }

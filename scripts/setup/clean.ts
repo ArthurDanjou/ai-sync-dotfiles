@@ -10,9 +10,8 @@
  */
 
 import fs from 'node:fs'
-import path from 'node:path'
 import process from 'node:process'
-import { pathToFileURL } from 'node:url'
+import { isMain } from '../lib/is-main'
 import { listBackups } from './backups'
 
 const force = process.argv.includes('--force')
@@ -38,14 +37,4 @@ function main() {
 }
 
 // Import-safe entrypoint, see install.ts.
-function isMain(): boolean {
-  const entry = process.argv[1]
-  if (!entry) return false
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) main()
+if (isMain(import.meta.url)) main()

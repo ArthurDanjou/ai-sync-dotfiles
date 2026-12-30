@@ -6,11 +6,10 @@
  * Inspired by theme-artlab/scripts/index.ts
  */
 
-import 'dotenv/config'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { pathToFileURL } from 'node:url'
+import { isMain } from '../lib/is-main'
 import { servers, serversForProfile } from '../servers'
 import { getAntigravityMcpConfig } from './antigravity'
 import { getOpenCodeMcpConfig } from './opencode'
@@ -55,14 +54,4 @@ export async function main(
 }
 
 // Import-safe entrypoint, see setup/install.ts.
-function isMain(): boolean {
-  const entry = process.argv[1]
-  if (!entry) return false
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) main().catch(console.error)
+if (isMain(import.meta.url)) main().catch(console.error)

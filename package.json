@@ -8,26 +8,22 @@
   "description": "Mac dotfiles with MCP server exporter for OpenCode, Google Antigravity and omp",
   "license": "MIT",
   "scripts": {
-    "build": "tsx scripts/mcp/index.ts",
-    "setup": "tsx scripts/setup/dotfiles.ts",
-    "install:all": "tsx scripts/setup/install.ts",
-    "install:opencode": "tsx scripts/setup/install.ts opencode",
-    "install:antigravity": "tsx scripts/setup/install.ts antigravity",
-    "install:omp": "tsx scripts/setup/install.ts omp",
-    "install:server": "tsx scripts/setup/install-server.ts",
-    "audit": "tsx scripts/setup/audit.ts",
+    "build": "bun scripts/mcp/index.ts",
+    "setup": "bun scripts/setup/dotfiles.ts",
+    "install:all": "bun scripts/setup/install.ts",
+    "install:opencode": "bun scripts/setup/install.ts opencode",
+    "install:antigravity": "bun scripts/setup/install.ts antigravity",
+    "install:omp": "bun scripts/setup/install.ts omp",
+    "install:server": "bun scripts/setup/install-server.ts",
+    "audit": "bun scripts/setup/audit.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check": "bun run build && bun run typecheck && bun test && bun run audit",
-    "clean": "tsx scripts/setup/clean.ts"
+    "clean": "bun scripts/setup/clean.ts"
   },
   "devDependencies": {
     "@types/node": "26.1.2",
     "bun-types": "^1.4.2",
-    "tsx": "4.23.1",
     "typescript": "7.0.2"
-  },
-  "dependencies": {
-    "dotenv": "^17.4.2"
   }
 }

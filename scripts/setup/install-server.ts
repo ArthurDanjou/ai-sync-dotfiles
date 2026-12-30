@@ -29,7 +29,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import { isMain } from '../lib/is-main'
 
 // Directory the repo is unpacked into, relative to the remote home.
 export const REMOTE_DIR = '.dotfiles'
@@ -179,16 +180,5 @@ function main(): number {
 }
 
 // Import-safe entrypoint: importing this module from tests must not
-// deploy anything. tsx and bun both expose the entry script as
-// process.argv[1], so compare it against this file.
-function isMain(): boolean {
-  const entry = process.argv[1]
-  if (!entry) return false
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) process.exit(main())
+// deploy anything.
+if (isMain(import.meta.url)) process.exit(main())

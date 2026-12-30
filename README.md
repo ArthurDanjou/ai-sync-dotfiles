@@ -30,9 +30,8 @@ dotfiles/
 │   ├── gh/config.yml       ← Without hosts.yml (contains token)
 │   ├── opencode/opencode.jsonc ← Without mcp block (managed by MCP)
 │   ├── opencode/tui.json
-│   ├── opencode/AGENTS.md  ← Versioned copy of scripts/instructions.md
 │   ├── opencode/agents/
-├── skills/                 ← Source of truth: 41 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
+├── skills/                 ← Source of truth: 36 kept skills, symlinked to ~/.agents/skills + ~/.config/opencode/skills + ~/.gemini/config/skills via `bun run setup`
 ├── scripts/
 │   ├── servers.ts          ← Source of truth: all MCP servers defined here (edit me)
 │   ├── instructions.md     ← Source of truth for AGENTS.md instructions (edit me)
@@ -103,7 +102,7 @@ bun run install:antigravity  # installs only Google Antigravity
 bun run install:omp          # installs only Oh My Pi (omp)
 ```
 
-Managed servers are merged per-server into the existing config: servers from the repo replace the whole entry (a local tweak inside a managed entry is overwritten), extra local servers are preserved, and names listed in `retiredServers` (`scripts/servers.ts`) are deleted, so a renamed or dropped server does not linger. A server removed from `servers` without being listed in `retiredServers` stays in place until deleted by hand. A timestamped `.bak` is written before any change. Symlinked destinations are replaced by regular files so generated secrets never leak back into the repo. Files that fail JSONC parsing are never overwritten. Every install also deploys `scripts/instructions.md` to `~/.config/opencode/AGENTS.md` and `~/.gemini/AGENTS.md`.
+Managed servers are merged per-server into the existing config: servers from the repo replace the whole entry (a local tweak inside a managed entry is overwritten), extra local servers are preserved, and names listed in `retiredServers` (`scripts/servers.ts`) are deleted, so a renamed or dropped server does not linger. A server removed from `servers` without being listed in `retiredServers` stays in place until deleted by hand. A timestamped `.bak` is written before any change. Symlinked destinations are replaced by regular files so generated secrets never leak back into the repo. Files that fail JSONC parsing are never overwritten. `bun run setup` and every install also link `scripts/instructions.md` to `~/.config/opencode/AGENTS.md` and `~/.gemini/AGENTS.md`.
 
 Every push runs `bun run audit` via `hooks/pre-push` (installed by `bootstrap.sh`). It fails on token patterns in tracked files and verifies `.env` and `mcp/` stay ignored. CI (`.github/workflows/checks.yml`) runs the full `bun run check` pipeline, build plus typecheck plus tests plus audit, on every push and pull request.
 

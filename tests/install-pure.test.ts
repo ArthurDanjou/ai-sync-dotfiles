@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  deepEqual,
   mergeServers,
   stripJsonc,
 } from '../scripts/setup/install'
@@ -17,19 +16,6 @@ describe('stripJsonc', () => {
 
   test('keeps comment markers inside strings', () => {
     expect(JSON.parse(stripJsonc('{"a": "x // y /* z */"}'))).toEqual({ a: 'x // y /* z */' })
-  })
-})
-
-describe('deepEqual', () => {
-  test('compares objects without regard to key order', () => {
-    expect(deepEqual({ a: 1, b: { c: 2 } }, { b: { c: 2 }, a: 1 })).toBe(true)
-  })
-
-  test('distinguishes values, arrays and shapes', () => {
-    expect(deepEqual({ a: 1 }, { a: 2 })).toBe(false)
-    expect(deepEqual([1, 2], [2, 1])).toBe(false)
-    expect(deepEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false)
-    expect(deepEqual(null, {})).toBe(false)
   })
 })
 

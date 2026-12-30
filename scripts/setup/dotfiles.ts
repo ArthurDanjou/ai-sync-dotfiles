@@ -14,7 +14,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { pathToFileURL } from 'node:url'
+import { isMain } from '../lib/is-main'
 import { purgeOldBackups, RETENTION_DAYS } from './backups'
 
 const repo = process.cwd()
@@ -51,7 +51,7 @@ export function links(): Link[] {
     // then install.ts merges MCP servers.
     { src: src('config/gh/config.yml'), dst: dst('.config/gh/config.yml') },
     { src: src('config/opencode/tui.json'), dst: dst('.config/opencode/tui.json') },
-    { src: src('config/opencode/AGENTS.md'), dst: dst('.config/opencode/AGENTS.md') },
+    { src: src('scripts/instructions.md'), dst: dst('.config/opencode/AGENTS.md') },
   ]
 }
 
@@ -209,14 +209,4 @@ function main() {
 }
 
 // Import-safe entrypoint, see install.ts.
-function isMain(): boolean {
-  const entry = process.argv[1]
-  if (!entry) return false
-  try {
-    return import.meta.url === pathToFileURL(path.resolve(entry)).href
-  } catch {
-    return false
-  }
-}
-
-if (isMain()) main()
+if (isMain(import.meta.url)) main()
