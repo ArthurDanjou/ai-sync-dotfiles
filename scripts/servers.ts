@@ -200,6 +200,17 @@ export const servers: McpServerDefinition[] = [
 
     enabled: true,
   },
+  {
+    name: 'beszel',
+    type: 'remote',
+    url: process.env.BESZEL_MCP_URL ?? '',
+    headers: {
+      Authorization: process.env.BESZEL_API_KEY
+        ? `Bearer ${process.env.BESZEL_API_KEY}`
+        : '',
+    },
+    enabled: true,
+  },
 ]
 
 /**
