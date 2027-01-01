@@ -200,6 +200,17 @@ export const servers: McpServerDefinition[] = [
 
     enabled: true,
   },
+  {
+    name: 'artlogs',
+    type: 'remote',
+    url: process.env.ARTLOGS_MCP_URL ?? '',
+    headers: {
+      Authorization: process.env.ARTLOGS_API_KEY
+        ? `Bearer ${process.env.ARTLOGS_API_KEY}`
+        : '',
+    },
+    enabled: true,
+  },
 ]
 
 /**
